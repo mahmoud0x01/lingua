@@ -1,0 +1,170 @@
+import type { SentenceQuestion } from "../types";
+
+/**
+ * "Complete the sentence" items, ordered by level. Each option set is built
+ * from the mistakes learners at that level actually make — verb pattern,
+ * collocation, preposition choice, inversion — so a wrong answer is a wrong
+ * rule, not a wrong word.
+ */
+export const SENTENCE_POOL: SentenceQuestion[] = [
+  /* A2 ------------------------------------------------------------- */
+  {
+    id: "sen_a2_01",
+    kind: "sentence",
+    section: "sentence",
+    level: "A2",
+    prompt: "I'm looking forward ___ you next week.",
+    options: ["to see", "seeing", "to seeing", "see"],
+    answer: 2,
+  },
+  {
+    id: "sen_a2_02",
+    kind: "sentence",
+    section: "sentence",
+    level: "A2",
+    prompt: "We usually go on holiday ___ August.",
+    options: ["in", "on", "at", "by"],
+    answer: 0,
+  },
+  {
+    id: "sen_a2_03",
+    kind: "sentence",
+    section: "sentence",
+    level: "A2",
+    prompt: "How ___ brothers and sisters have you got?",
+    options: ["much", "many of", "lots", "many"],
+    answer: 3,
+  },
+  {
+    id: "sen_a2_04",
+    kind: "sentence",
+    section: "sentence",
+    level: "A2",
+    prompt: "I'd like ___ a table for two, please.",
+    options: ["book", "to book", "booking", "that I book"],
+    answer: 1,
+  },
+
+  /* B1 ------------------------------------------------------------- */
+  {
+    id: "sen_b1_01",
+    kind: "sentence",
+    section: "sentence",
+    level: "B1",
+    prompt: "She speaks English ___ than her brother.",
+    options: ["most fluently", "fluentlier", "as fluently", "more fluently"],
+    answer: 3,
+  },
+  {
+    id: "sen_b1_02",
+    kind: "sentence",
+    section: "sentence",
+    level: "B1",
+    prompt: "We had to ___ the trip because of the storm.",
+    options: ["call off", "call in", "call for", "call on"],
+    answer: 0,
+  },
+  {
+    id: "sen_b1_03",
+    kind: "sentence",
+    section: "sentence",
+    level: "B1",
+    prompt: "I've lived in this flat ___ 2019.",
+    options: ["for", "during", "since", "from"],
+    answer: 2,
+  },
+  {
+    id: "sen_b1_04",
+    kind: "sentence",
+    section: "sentence",
+    level: "B1",
+    prompt: "If it ___ tomorrow, we'll cancel the picnic.",
+    options: ["will rain", "rains", "would rain", "rained"],
+    answer: 1,
+  },
+  {
+    id: "sen_b1_05",
+    kind: "sentence",
+    section: "sentence",
+    level: "B1",
+    prompt: "Do you mind ___ the window? It's rather hot in here.",
+    options: ["to open", "open", "that I open", "opening"],
+    answer: 3,
+  },
+
+  /* B2 ------------------------------------------------------------- */
+  {
+    id: "sen_b2_01",
+    kind: "sentence",
+    section: "sentence",
+    level: "B2",
+    prompt: "___ hard she tried, she couldn't remember his name.",
+    options: ["Whatever", "However", "Whenever", "Wherever"],
+    answer: 1,
+  },
+  {
+    id: "sen_b2_02",
+    kind: "sentence",
+    section: "sentence",
+    level: "B2",
+    prompt: "Had I known about the delay, I ___ the earlier train.",
+    options: ["would have taken", "would take", "had taken", "will take"],
+    answer: 0,
+  },
+  {
+    id: "sen_b2_03",
+    kind: "sentence",
+    section: "sentence",
+    level: "B2",
+    prompt: "The manager insisted ___ the contract before it was signed.",
+    options: ["in seeing", "to see", "for seeing", "on seeing"],
+    answer: 3,
+  },
+  {
+    id: "sen_b2_04",
+    kind: "sentence",
+    section: "sentence",
+    level: "B2",
+    prompt: "I'd rather you ___ smoke in the house.",
+    options: ["don't", "won't", "didn't", "haven't"],
+    answer: 2,
+  },
+
+  /* C1 ------------------------------------------------------------- */
+  {
+    id: "sen_c1_01",
+    kind: "sentence",
+    section: "sentence",
+    level: "C1",
+    prompt: "___ the criticism, the team delivered on time.",
+    options: ["Although", "However", "Despite", "Nevertheless"],
+    answer: 2,
+  },
+  {
+    id: "sen_c1_02",
+    kind: "sentence",
+    section: "sentence",
+    level: "C1",
+    prompt: "___ had she left the office than the phone rang.",
+    options: ["Hardly", "No sooner", "Scarcely", "Barely"],
+    answer: 1,
+  },
+  {
+    id: "sen_c1_03",
+    kind: "sentence",
+    section: "sentence",
+    level: "C1",
+    prompt: "The committee recommended that the chairperson ___ with immediate effect.",
+    options: ["resign", "resigns", "resigned", "will resign"],
+    answer: 0,
+  },
+  {
+    id: "sen_c1_04",
+    kind: "sentence",
+    section: "sentence",
+    level: "C1",
+    prompt: "___ by the press for comment, the minister refused to say anything further.",
+    options: ["Approaching", "To approach", "When approaching", "Approached"],
+    answer: 3,
+  },
+];

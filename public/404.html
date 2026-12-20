@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lingua</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var path = loc.pathname.split("/").filter(Boolean).join("/");
+        var query = loc.search ? "&" + loc.search.slice(1) : "";
+        loc.replace(
+          loc.protocol + "//" + loc.host + "/?/" + path + query + loc.hash
+        );
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
