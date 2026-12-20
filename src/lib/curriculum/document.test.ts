@@ -110,7 +110,7 @@ describe("student lesson document", () => {
 
   it("names the file after the level and lesson", () => {
     const doc = build(TRIAL_LESSONS.B1);
-    expect(doc.fileName).toBe("lingua-b1-telling-a-story-that-lands-lesson");
+    expect(doc.fileName).toBe("lingua-b1-the-film-with-no-subtitles-lesson");
     expect(doc.fileName).not.toMatch(/[^a-z0-9-]/);
   });
 
@@ -125,8 +125,8 @@ describe("student lesson document", () => {
     // that may be absent; every other title is mandatory, so this stays a full
     // ordered assertion rather than a subset check. "Work through" is derived
     // from the lesson's own learner-facing fields so the assertion follows the
-    // content: when the levels are authored with `objective`/`studentTask` it
-    // becomes mandatory without a test edit.
+    // content: all six levels now carry `objective`/`studentTask`, while a
+    // synthetic fixture without them still expects no such section.
     const hasWork = lesson.stages.some((stage) => Boolean(stage.objective || stage.studentTask));
     const expected = [
       "What you will be able to do",
@@ -152,17 +152,15 @@ describe("student lesson document", () => {
       expect(doc.blocks.some((block) => block.type === "script"), `${level} script`).toBe(false);
       const text = flatten(doc.blocks);
       for (const stage of TRIAL_LESSONS[level].stages) {
-        // Every field that is spoken by the tutor or read off their own note.
-        // `practice.answers` is not checked here — most are one word ("am"),
-        // which the sheet legitimately prints in a hundred places; answers are
-        // kept out structurally instead (`drill` has no answers field).
+        // Every field that is spoken by the tutor. `practice.answers` is not
+        // checked here — most are one word ("am"), which the sheet legitimately
+        // prints in a hundred places; answers are kept out structurally instead
+        // (`drill` has no answers field).
         const tutorOnly = [
           ["say", stage.script.say],
           ["ask", stage.script.ask],
           ["ifStuck", stage.script.ifStuck],
           ["practice.instruction", stage.script.practice.instruction],
-          ["teacher", stage.teacher],
-          ["student", stage.student],
           ...stage.script.explain.map((point, index) => [`explain ${index + 1}`, point] as const),
         ] as const;
         for (const [field, phrase] of tutorOnly) {
@@ -367,12 +365,14 @@ describe("homework document", () => {
   });
 
   it("writes the writing task for a student alone, not for the tutor to say", () => {
-    // The sheet is read at home, with no tutor and no clock. Four phrases carry
-    // the whole defect, so they are the whole list: the two spoken addressee
-    // verbs (`tell me`, `give me`), the notes ban, and the time limit. Anything
-    // wider starts banning ordinary prose ("minutes" in a narrative about a
-    // commute) rather than speaking register.
-    const spoken = ["tell me", "give me", "no notes", "minute"];
+    // The sheet is read at home, with no tutor and no clock. The spoken forms
+    // carry three defects: the two addressee verbs (`tell me`, `give me`), the
+    // notes ban, and a time limit. Ban the phrases, not the word "minute":
+    // C2's task asks for a minute for the public record (meeting minutes), which
+    // is the lesson's own subject, not a countdown.
+    const spoken = ["tell me", "give me", "no notes"];
+    const timed =
+      /\b(?:one|two|three|four|five|ten|\d+)\s+minutes?\b|\bin (?:a|one) minute\b|\bminute limit\b/;
 
     for (const level of CEFR_LEVELS) {
       const lesson = TRIAL_LESSONS[level];
@@ -385,6 +385,7 @@ describe("homework document", () => {
       for (const phrase of spoken) {
         expect(lower, `${level} writing task still says "${phrase}"`).not.toContain(phrase);
       }
+      expect(lower, `${level} writing task still sets a time limit`).not.toMatch(timed);
       // The spoken prompt says "tell me" by design, so a copy-paste of it onto
       // the sheet must not be able to pass.
       expect(

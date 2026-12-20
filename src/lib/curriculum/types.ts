@@ -206,10 +206,10 @@ export interface ProductionTask {
 /**
  * What the tutor actually says during one stage, word for word.
  *
- * `LessonStage.teacher` describes the activity — "put two events on the board
- * out of order". That is a note to yourself, not something you can say with a
- * student listening. A live call needs three different things: the exact words
- * that open the stage, the one question that tells you whether it landed, and a
+ * A stage plan describes the activity — "put two events on the board out of
+ * order". That is a note to yourself, not something you can say with a student
+ * listening. A live call needs three different things: the exact words that
+ * open the stage, the one question that tells you whether it landed, and a
  * simpler version to drop to when the answer is a shrug. Those cannot be
  * derived from the activity description without producing filler, so they are
  * authored per stage.
@@ -238,7 +238,7 @@ export interface StageScript {
 /**
  * The mini practice that closes a section.
  *
- * A 45-minute call that only talks at the student loses them by minute twenty.
+ * A 20-minute trial that only talks at the student loses them before the end.
  * Each stage therefore ends with a short spoken drill — three to five items,
  * no paper, no writing — that proves the point landed before the tutor moves
  * on. Answers are separate so a presenter view can hide them while the student
@@ -261,32 +261,25 @@ export interface MiniPractice {
   example?: WorkedExample;
 }
 
-/** One phase of a 45-minute lesson, with the time it should take. */
+/** One phase of a 20-minute trial lesson, with the time it should take. */
 export interface LessonStage {
-  /** e.g. "Warm-up", "Present", "Controlled practice". */
+  /** e.g. "Warm-up", "Vocabulary", "Core language". */
   name: string;
   /** Minutes. The set of stage minutes should sum to `durationMin`. */
   minutes: number;
-  /** What the tutor does and says, in plain English. */
-  teacher: string;
-  /** What the student is expected to be doing. */
-  student: string;
   /**
    * One sentence on what this part of the lesson is for, in the learner's terms.
-   *
-   * `teacher` explains the activity to the tutor; this explains its purpose to
-   * the student, who needs to know why they are doing it before they do it.
-   * Learner-facing.
+   * Learner-facing: printed at the head of the stage in the student's sheet and
+   * in the tutor script.
    */
   objective?: string;
   /**
-   * The same task, written as the learner reads it on paper with no tutor.
+   * The task as the learner reads it on paper with no tutor.
    *
-   * `student` describes what the student does in the room ("answer freely",
-   * "takes notes"), which collapses to nothing when the sheet is read alone. An
-   * instruction that says "tell me" is unusable in print, so this is authored
-   * separately and its presence is what tells the builders a stage has a
-   * printable task at all.
+   * This is what the student does, written as an instruction that works alone
+   * on a sheet: no "tell me", no time limit, no step that needs a partner.
+   * Learner-facing. A stage with no `studentTask` prints no drill in the student
+   * document at all — the correct silence, because the script is tutor voice.
    */
   studentTask?: string;
   /** The speakable layer: what to say, what to ask, where to fall back to. */
@@ -318,8 +311,12 @@ export interface LessonPlaybook {
  * it worth a slot in the lesson.
  */
 export interface PronunciationFocus {
-  /** e.g. "Word stress", "Weak forms: schwa". */
-  name: string;
+  /**
+   * Short heading for the sound point, e.g. "Word stress", "Weak forms: schwa".
+   * Optional: the authored lessons identify the point by its guidance and
+   * contrasts, so the renderer omits the heading when it is absent.
+   */
+  name?: string;
   /** The rule or target in one or two sentences. */
   guidance: string;
   /** Minimal pairs or contrast items to drill. */

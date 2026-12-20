@@ -33,8 +33,6 @@ const lesson: TrialLesson = {
     {
       name: "Warm-up",
       minutes: 5,
-      teacher: "Ask about the week.",
-      student: "Answers freely.",
       objective: "Get two events on the table before any grammar.",
       studentTask: "Write two things that happened this week.",
       script: {
@@ -56,8 +54,6 @@ const lesson: TrialLesson = {
     {
       name: "Present",
       minutes: 15,
-      teacher: "Model the form.",
-      student: "Takes notes.",
       script: {
         say: "Listen to two sentences.",
         ask: "Which one is earlier?",
@@ -126,8 +122,8 @@ const lesson: TrialLesson = {
 /**
  * The same lesson with every optional learner-facing field deleted.
  *
- * The content library does not carry these yet, so graceful degradation is the
- * behaviour that actually ships today: every renderer must omit cleanly rather
+ * All six authored lessons carry these fields now, so this fixture is the only
+ * place they are absent: it proves every renderer still omits cleanly rather
  * than printing "undefined" or an empty heading.
  */
 function bare(input: TrialLesson): TrialLesson {
@@ -136,8 +132,6 @@ function bare(input: TrialLesson): TrialLesson {
     stages: input.stages.map((stage) => ({
       name: stage.name,
       minutes: stage.minutes,
-      teacher: stage.teacher,
-      student: stage.student,
       script: {
         ...stage.script,
         practice: {
@@ -262,14 +256,12 @@ describe("student lesson document block coverage", () => {
     for (const stage of lesson.stages) {
       // Every field that belongs to the tutor's side of the room: what they
       // say, what they ask, their fallback, their explanation, the drill
-      // instruction they speak, and their own note on the stage.
+      // instruction they speak, and the answers to it.
       const tutorOnly = [
         stage.script.say,
         stage.script.ask,
         stage.script.ifStuck,
         stage.script.practice.instruction,
-        stage.teacher,
-        stage.student,
         ...stage.script.explain,
         ...stage.script.practice.answers,
       ];
@@ -335,12 +327,11 @@ describe("graceful degradation without the optional learner fields", () => {
     const blocks = buildStudentLessonDocument(plain).blocks;
     expect(plain.stages.every((stage) => stage.studentTask === undefined)).toBe(true);
     expect(blocks.some((block) => block.type === "drill")).toBe(false);
-    // No fallback to `stage.student`: that note is the tutor's third-person
-    // description of the activity, and printing it here was the leak.
+    // No fallback to the script: `practice.instruction` is spoken by a tutor
+    // and printing it here was the leak.
     expect(blocks.filter((block) => block.type === "stageBrief")).toHaveLength(0);
     expect(sectionTitles(blocks)).not.toContain("Work through the lesson");
-    expect(JSON.stringify(blocks)).not.toContain("Answers freely.");
-    expect(JSON.stringify(blocks)).not.toContain("Takes notes.");
+    expect(JSON.stringify(blocks)).not.toContain("Probe instruction.");
   });
 
   it("emits no worked example anywhere when nothing carries one", () => {

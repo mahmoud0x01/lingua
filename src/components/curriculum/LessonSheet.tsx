@@ -3,7 +3,7 @@ import { BookOpen, MessageSquareQuote, PenLine, Radio, Target, Volume2 } from "l
 import { Card } from "@/components/ui/primitives";
 import { CEFR_META } from "@/lib/labels";
 import type { CEFRLevel } from "@/types";
-import type { Exercise, TrialLesson } from "@/lib/curriculum/types";
+import type { Exercise, TrialLesson, WorkedExample } from "@/lib/curriculum/types";
 
 /**
  * The tutor's on-screen sheet: the whole trial lesson, readable while the
@@ -12,10 +12,10 @@ import type { Exercise, TrialLesson } from "@/lib/curriculum/types";
  * This is deliberately the *tutor* view, so exercise answers and the production
  * model answer are present — but each one is collapsed behind a disclosure,
  * because the screen is shared with the student. Printing an answer beside its
- * own prompt ends the exercise before the student attempts it. The
- * student-facing worksheet is the homework PDF, built separately by
- * `buildHomeworkDocument` — the two never share rendering, so an answer cannot
- * leak into the handout.
+ * own prompt ends the exercise before the student attempts it. The student's
+ * own copies are built separately by `buildStudentLessonDocument` and
+ * `buildHomeworkDocument`; the builders only print learner-authored fields, so
+ * tutor voice cannot leak into the handout.
  *
  * Typography is a closed scale — 13 (signposts), 15 (body), 16 (spoken),
  * 17 (stage names), 22 (titles) — because this page is read at arm's length
@@ -51,6 +51,12 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
               <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-ink/75">
                 {lesson.promise}
               </p>
+              {lesson.objective && (
+                <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink/80">
+                  <span className="font-semibold text-ink/55">By the end: </span>
+                  {lesson.objective}
+                </p>
+              )}
             </div>
           </div>
           <p className="shrink-0 text-[13px] text-ink/45 tabular">
@@ -145,6 +151,12 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
                 </span>
               </div>
 
+              {stage.objective && (
+                <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink/60">
+                  {stage.objective}
+                </p>
+              )}
+
               {/* The speakable layer is the reason this screen exists, so it
                   leads and carries the most weight in the card. */}
               <div className="mt-3">
@@ -206,6 +218,9 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
                 <p className="mt-1 text-[15px] leading-relaxed text-ink/70">
                   {stage.script.practice.instruction}
                 </p>
+                {stage.script.practice.example && (
+                  <WorkedExampleNote example={stage.script.practice.example} />
+                )}
                 <ol className="mt-2 flex flex-col gap-1">
                   {stage.script.practice.items.map((item, itemIndex) => (
                     <li
@@ -213,7 +228,7 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
                       className="min-w-0 break-words text-[15px] leading-relaxed text-ink/85"
                     >
                       <span className="mr-1.5 font-semibold text-ink/40 tabular">{itemIndex + 1}.</span>
-                      {item}
+                      <RichText text={item} />
                     </li>
                   ))}
                 </ol>
@@ -235,14 +250,12 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
                 </details>
               </div>
 
-              <p className="mt-3 text-[15px] leading-relaxed text-ink/40">
-                <span className="font-semibold">Prep note: </span>
-                {stage.teacher}
-              </p>
-              <p className="mt-2 border-l-2 border-ink/12 pl-3 text-[15px] leading-relaxed text-muted">
-                <span className="font-semibold text-ink/55">Student: </span>
-                {stage.student}
-              </p>
+              {stage.studentTask && (
+                <p className="mt-3 border-l-2 border-ink/12 pl-3 text-[15px] leading-relaxed text-muted">
+                  <span className="font-semibold text-ink/55">Student task: </span>
+                  {stage.studentTask}
+                </p>
+              )}
             </li>
           ))}
         </ol>
@@ -389,7 +402,9 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
           <summary className="cursor-pointer list-none text-[13px] leading-snug font-semibold text-ink/50 select-none hover:text-ink/70">
             Model answer — open after the student has spoken
           </summary>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-ink/80">{lesson.production.model}</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-ink/80">
+            <RichText text={lesson.production.model} />
+          </p>
         </details>
       </Section>
 
@@ -417,6 +432,19 @@ export function LessonSheet({ lesson, level }: { lesson: TrialLesson; level: CEF
             ))}
           </ul>
         </div>
+        {lesson.wrapUp.selfCheck && lesson.wrapUp.selfCheck.length > 0 && (
+          <div className="mt-2.5 rounded-[12px] border border-ink/8 bg-white/55 px-3.5 py-2.5">
+            <p className="text-[13px] leading-snug font-semibold text-ink/50">Check yourself</p>
+            <ul className="mt-1.5 flex flex-col gap-1.5">
+              {lesson.wrapUp.selfCheck.map((question) => (
+                <li key={question} className="flex gap-2 text-[15px] leading-relaxed text-ink/80">
+                  <span aria-hidden="true" className="mt-[9px] size-1 shrink-0 rounded-full bg-ink/25" />
+                  <span className="min-w-0 break-words">{question}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Section>
     </div>
   );
@@ -500,13 +528,56 @@ function Answer({ label = "Answer", children }: { label?: string; children: Reac
   );
 }
 
+/**
+ * Authored strings mark the phrase a task asks the learner to find with
+ * `**phrase**` (the time marker, the bold claim, the focused phrase). Render
+ * those runs as `<strong>` instead of printing the markers; the PDF renderer
+ * parses the same markup into Roboto's bold weight.
+ */
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          return (
+            <strong key={`${part}-${index}`} className="font-semibold text-ink">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
+}
+
+function WorkedExampleNote({ example }: { example: WorkedExample }) {
+  return (
+    <div className="mt-2 rounded-[8px] border border-ink/8 bg-white/65 px-3 py-2 text-[15px] leading-relaxed">
+      <p className="text-ink/75">
+        <span className="font-semibold text-ink/50">Example: </span>
+        <RichText text={example.item} />
+      </p>
+      <p className="mt-0.5 text-ok">
+        <span className="font-semibold">Answer: </span>
+        <RichText text={example.answer} />
+      </p>
+      <p className="mt-0.5 text-ink/55">
+        <RichText text={example.why} />
+      </p>
+    </div>
+  );
+}
+
 function ExerciseRow({ exercise, index }: { exercise: Exercise; index: number }) {
   return (
     <li className="min-w-0 rounded-[12px] border border-ink/8 bg-white/55 px-3.5 py-2.5">
       <p className="text-[15px] leading-relaxed text-ink/85">
         <span className="mr-2 font-bold text-ink/40 tabular">{index + 1}</span>
-        {exercise.prompt}
+        <RichText text={exercise.prompt} />
       </p>
+      {exercise.example && <WorkedExampleNote example={exercise.example} />}
 
       {exercise.kind === "gap" && (
         <>
@@ -525,7 +596,9 @@ function ExerciseRow({ exercise, index }: { exercise: Exercise; index: number })
               <span className="text-[13px] leading-snug font-bold text-ink/35 tabular">
                 {String.fromCharCode(97 + optionIndex)})
               </span>
-              <span className="min-w-0 break-words">{option}</span>
+              <span className="min-w-0 break-words">
+                <RichText text={option} />
+              </span>
             </li>
           ))}
         </ul>

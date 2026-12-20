@@ -206,7 +206,10 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
     };
     for (const block of student().doc.blocks) walk(block);
 
-    for (const candidate of candidates) {
+    for (const raw of candidates) {
+      // Authored `**phrase**` emphasis is layout, not printed text: the code
+      // strips the markers and draws the phrase bold.
+      const candidate = raw.replaceAll("**", "");
       expect(student().bodyText, `lost punctuation in "${candidate}"`).toContain(candidate);
     }
     // Non-vacuity is asserted across the whole library rather than per level:
@@ -214,6 +217,19 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
     // renderer must be proven to preserve one somewhere for every level that
     // does emit it. A level with no non-ASCII prose is skipped honestly.
     expect(candidates.length, "no punctuation to verify").toBeGreaterThan(0);
+  });
+
+  it("renders authored emphasis as bold text, never as literal markup", () => {
+    // Lessons mark the phrase a task asks the learner to find with `**...**`.
+    // A literal asterisk pair in the finished sheet is that task broken: the
+    // learner cannot tell which claim is "the bold claim".
+    for (const result of rendered) {
+      expect(
+        result.bodyText,
+        `${result.doc.meta.level} ${result.kind} printed literal ** markup`,
+      ).not.toContain("**");
+      expect(result.bodyText, `${result.doc.meta.level} ${result.kind} printed a stray *`).not.toContain("*");
+    }
   });
 
   it("emits no replacement characters or control runs", () => {
@@ -348,7 +364,7 @@ describe("PDF layout findings", () => {
    * on top of each other.
    *
    * It was a real bug, not a hypothetical: stage names in the lesson plan were
-   * drawn at a fixed x with no width limit and ran straight through the teacher
+   * drawn at a fixed x with no width limit and ran straight through the minutes
    * column. Every assertion in this file passed while the page was unreadable.
    */
   it("never draws one run of text through another", () => {

@@ -1,180 +1,182 @@
-/*
- * C1 trial lesson: clefting, and the nuclear stress that makes a cleft mean
- * anything at all. Cut to the twenty-minute trial shape: the paid lesson takes
- * the same point through unreal past and register, which is twice the practice.
- */
-
+// C1 trial lesson: "Keep the Room, Change the Hours"
+//
+// Twenty minutes, five stages: warm-up, vocabulary, dialogue, core language,
+// production. The learner-facing layer (objective, studentTask, worked
+// examples, selfCheck) prints in the student lesson PDF; the script layer
+// prints only in the tutor script.
 import type { TrialLesson } from "../types";
 
 export const C1_LESSON: TrialLesson = {
   level: "C1",
-  title: "The Sentence Under the Sentence",
-  promise:
-    "By the end you can say what you meant rather than what happened, using unreal past and cleft sentences to put the weight exactly where you want it.",
+  title: "Keep the Room, Change the Hours",
+  objective: "You can redirect a discussion by singling out what caused the problem and what needs to change.",
+  promise: "You can stop a team from fixing the wrong problem and make your proposal easy to act on.",
   durationMin: 20,
-  focus:
-    "C1 is where fluency stops being the problem: you can already report events, and this level is about judgement, how much to put on the record, how blunt to be, and which word the listener will remember.",
+  focus: "You use it-clefts to isolate a cause and what-clefts to foreground a proposed change.",
   stages: [
     {
-      name: "Warm-up: what did you actually mean?",
+      name: "Warm-up",
       minutes: 3,
-      teacher:
-        "Ask for one thing the student said last week that they would phrase differently now. Write both versions on the board and ask which one the other person probably heard.",
-      student:
-        "Gives one real sentence and says what they wish they had said instead.",
+      objective: "Distinguish the obstacle people describe from the change they want.",
+      studentTask: "Label the bold part of each sentence CAUSE or PROPOSAL based on what it does in the sentence.",
       script: {
-        say: "We begin with something you have already said this week. Give me one sentence you put to a colleague in the last few days that you would phrase differently now; say it exactly as it came out, then tell me what you actually meant.",
-        ask: "Which version would the person you said it to have heard, the one you used or the one you meant?",
-        ifStuck:
-          "Keep it small and concrete. Finish this for me: last week I told someone that, and what I really wanted to say was this.",
+        say: "Attendance at the repair café is down. One person wants to move it. You have the feedback in front of you, and it points somewhere else.",
+        ask: "If people say they were at work during the session, does that evidence point to the venue or the opening hours?",
+        ifStuck: "Put “I couldn't find the room” next to “I was at work at two.” Give each complaint a heading.",
         explain: [
-          "A sentence you would take back is rarely ungrammatical; what failed was where the weight sat, and the listener kept the word that landed hardest.",
-          "Ask which word the other person threw back at you a day later, because that is where your sentence put its emphasis rather than where you intended it.",
-          "Changing the verb softens your mood, while moving the structure changes who the sentence is about, and the second one is what a room remembers.",
+          "People can struggle to attend because of when you open even when they know exactly where you are.",
+          "A cause explains why attendance fell, while a proposal tells people what you want to do about it.",
         ],
         practice: {
-          instruction:
-            "Three lines, one at a time. Say each again so the weight sits where I ask, and keep the facts untouched.",
+          instruction: "Say CAUSE or PROPOSAL for the bold part.",
+          example: {
+            item: "We should **open after work one evening**.",
+            answer: "PROPOSAL",
+            why: "The phrase describes a change the team could make.",
+          },
           items: [
-            "You said the delay was not really our fault. Say your intended meaning without excusing anyone.",
-            "You said the numbers were roughly fine. Say it as a judgement you stand behind.",
-            "You said we could maybe look at it later. Say it as a request that carries a deadline.",
+            "People stayed away because of **the two o'clock start**.",
+            "Let's offer **a Saturday session**.",
+            "**A broken booking link** stopped people signing up.",
           ],
           answers: [
-            "We delayed it, and the reason we gave did not hold.",
-            "The numbers hold, and I would sign off on them today.",
-            "I need us to reopen this before Thursday.",
+            "CAUSE",
+            "PROPOSAL",
+            "CAUSE",
           ],
         },
       },
     },
     {
-      name: "Vocabulary: nine chunks that do the arguing",
+      name: "Vocabulary",
       minutes: 4,
-      teacher:
-        "Take the nine chunks in three groups of three. Say each, have the student say it back, then ask for one true sentence about their own team. Circle the chunk, not the single word.",
-      student:
-        "Repeats the chunk, then makes one true sentence with it, keeping the chunk intact.",
+      objective: "Choose expressions for keeping a workable arrangement, testing a change, and challenging a diagnosis.",
+      studentTask: "Read the chunks and their glosses, then choose from “keep the venue,” “run a trial session,” “miss the point,” and “look at the feedback” for each situation.",
       script: {
-        say: "These nine chunks are the ones a memo is actually built from. I say each one, you say it back, then you use it about your own team. Keep the chunk whole; the moment you rebuild it word by word, it stops sounding like a person who has thought about it.",
-        ask: "Which of these have you heard in your own office, and which one would you never say out loud?",
-        ifStuck:
-          "Repeat after me first, no sentence yet. At the expense of. Your turn. Now one about a deadline you hit: we hit the date at the expense of.",
+        say: "You may need to push back on a suggestion and still keep the meeting moving. Try these phrases on the repair café problem.",
+        ask: "Which phrase suggests testing one session before making a permanent change?",
+        ifStuck: "Picture one date pencilled in on a calendar and no other dates booked. Say “run a trial session.”",
         explain: [
-          "These are chunks, not vocabulary, and each one carries an argument rather than a meaning, so you learn the whole move and not the words inside it.",
-          "Some of them accuse and some of them hedge: call into question, take issue with, play devil's advocate. Choose by how much you want to put on the record.",
-          "Russian has a close translation for every one of them, and the translation is usually blunter than the English, so use the chunk as it is given here.",
+          "“Keep the venue” tells people you want to carry on using the same place.",
+          "If you say a suggestion would “miss the point,” you are challenging how it addresses the problem.",
+          "“Run a trial session” offers something specific to test before you commit to a regular slot.",
         ],
         practice: {
-          instruction:
-            "I say the start of a chunk, you finish it out loud. Four items, no notes.",
+          instruction: "Choose from “keep the venue,” “run a trial session,” “miss the point,” and “look at the feedback.”",
+          example: {
+            item: "You ask colleagues to read the comments before voting.",
+            answer: "look at the feedback",
+            why: "You want the decision to account for what people actually told you.",
+          },
           items: [
-            "There is a glaring ___ on page two.",
-            "Only with the benefit of ___ does that look reckless.",
-            "Let me play devil's ___ for a minute.",
-            "We hit the date at the ___ of the testing.",
-          ],
-          answers: ["omission", "hindsight", "advocate", "expense"],
-        },
-      },
-    },
-    {
-      name: "Dialogue: the memo, ten minutes before the board",
-      minutes: 3,
-      teacher:
-        "Read the dialogue aloud once at normal speed while the student listens without reading. Then ask which line would survive being pasted into the memo unchanged, and read Nadia's part together.",
-      student:
-        "Listens first, answers the register question, then reads Nadia aloud.",
-      script: {
-        say: "Two colleagues are turning a failed launch into a memo, and the board reads it in ten minutes. Just listen the first time, no reading along. Listen for which lines sound spoken and which ones could go into the document as written.",
-        ask: "Which of Nadia's lines could go into the memo unchanged, and what makes the others unfit for it?",
-        ifStuck:
-          "I will read her first two lines again. Stop me at the sentence you could paste into a memo without editing a word.",
-        explain: [
-          "Spoken lines carry their weight through pronouns and contractions, and memo lines replace both, which is why a pasted sentence reads as casual rather than careless.",
-          "A cleft is the bridge between the two registers: it adds formality without adding content, so the split sentence survives a document that the flat one does not.",
-          "The adverbs are where the register breaks, and every probably or anyway is a signal that the speaker was still thinking while talking.",
-        ],
-        practice: {
-          instruction:
-            "Three lines from the dialogue. Tell me which would reach the board unchanged, then put the others in written English.",
-          items: [
-            "The tone, probably.",
-            "It is the silence that worries me.",
-            "Cut it. Let the timeline do the apologising.",
+            "You recommend staying in the room the café already uses.",
+            "You propose trying a new time once before committing.",
+            "You say a proposal fails to address the real issue.",
           ],
           answers: [
-            "Unfit, hedge and fragment: the memo's tone concerns us more than its content.",
-            "Survives unchanged: already a cleft with a full subject and verb.",
-            "Unfit: we propose removing the apology and letting the timeline speak for itself.",
+            "keep the venue",
+            "run a trial session",
+            "miss the point",
           ],
         },
       },
     },
     {
-      name: "Grammar: the cleft, and where the weight sits",
+      name: "Dialogue",
+      minutes: 3,
+      objective: "Track how Priya moves the discussion from a suspected cause to a specific proposal.",
+      studentTask: "Read the dialogue aloud twice, once per speaker, then copy the exact noun phrase that answers each cue.",
+      script: {
+        say: "Read Priya's lines while I read Dan's. Follow the moment where she gets him to look at the hours instead of the room.",
+        ask: "What change does Priya ask Dan to consider once they agree on the cause?",
+        ifStuck: "Find “What we need is” and stop at the full stop. Read the phrase you just uncovered.",
+        explain: [
+          "Priya pulls “the opening hours” to the front of her explanation because Dan has been talking about the venue.",
+          "When she says “What we need is,” she sets up the next phrase as the change worth discussing.",
+        ],
+        practice: {
+          instruction: "Copy the exact noun phrase from the dialogue for each cue.",
+          example: {
+            item: "The place Dan first suggests",
+            answer: "the library",
+            why: "Dan opens the conversation by asking whether they should move the café there.",
+          },
+          items: [
+            "What Priya identifies as the cause",
+            "What Priya says they need",
+            "What Priya asks Dan to check, including “the”",
+          ],
+          answers: [
+            "the opening hours",
+            "a Saturday slot",
+            "the room calendar",
+          ],
+        },
+      },
+    },
+    {
+      name: "Core language",
       minutes: 6,
-      teacher:
-        "Take one flat complaint and split it two ways on the board, first with it was the blank that, then with what I object to is. Ask which half the listener will quote back, then let the student split the same fact both ways.",
-      student:
-        "Splits one complaint two ways and names which half now carries the blame.",
+      objective: "Put the information under discussion in the focus position of either cleft.",
+      studentTask: "Read the two grammar examples, then rewrite each source sentence using the exact frame supplied and keeping the same claim.",
       script: {
-        say: "One flat complaint, split two ways. First with it was the silence that, then with what I object to is. The facts stay identical in both versions; only the weight moves, and you are the one who decides where it belongs.",
-        ask: "Which half of the split sentence is the listener going to repeat back to you afterwards?",
-        ifStuck:
-          "Do the it-cleft by hand: it was, then the thing that annoyed you, then that, then the rest. Put the annoying noun first and I will take the sentence from there.",
+        say: "These two sentence shapes give you control over what the listener pays attention to. One singles out the cause, and the other presents what you need.",
+        ask: "In “It was the opening hours that kept people away,” which phrase corrects Dan's assumption?",
+        ifStuck: "Put “the opening hours” on a card and slide it between “It was” and “that kept people away.” Read the whole line.",
         explain: [
-          "An it-cleft splits one fact into two halves: the noun after it was carries the blame, and everything after that becomes background the listener already accepts.",
-          "The what-cleft reverses the order, so the complaint lands in the first half and is states it as a finding rather than an accusation against a person.",
-          "The grammar does nothing until the voice agrees with it, because a cleft with the stress in the wrong place sounds like a flat sentence with extra words.",
+          "In “It was X that did Y,” the phrase after “was” answers the live question of what caused Y.",
+          "Use “What we need is” to prepare the listener for the proposal that comes after “is.”",
+          "Give the focused phrase a clear beat in speech so the wording and stress direct attention to the same information.",
         ],
         practice: {
-          instruction:
-            "Four flat statements. Split each as an it-cleft, then as a what-cleft, and say which half you would defend.",
+          instruction: "Rewrite using the supplied frame and keep the same cause or proposal.",
+          example: {
+            item: "The heat drove people out. Use “It was ___ that drove people out.”",
+            answer: "It was the heat that drove people out.",
+            why: "The cleft identifies the heat as the particular cause you want to highlight.",
+          },
           items: [
-            "The pilot overran its budget because the scope grew.",
-            "Gregor used the phrase resource constraints, and that annoyed me.",
-            "The board will not forgive finding out afterwards.",
-            "Nobody in the memo admits who cut the testing.",
+            "The booking link stopped people signing up. Use “It was ___ that stopped people signing up.”",
+            "We need an evening slot. Use “What we need is ___.”",
+            "The repair queue put visitors off. Use “It was ___ that put visitors off.”",
           ],
           answers: [
-            "It was the scope that overran the budget, not the pilot. What overran the budget was the scope.",
-            "It was the phrase resource constraints that annoyed me. What I object to is the phrase resource constraints.",
-            "It is finding out afterwards that the board will not forgive. What the board will not forgive is finding out afterwards.",
-            "It was nobody in the memo who admitted it. What the memo never states is who cut the testing.",
+            "It was the booking link that stopped people signing up.",
+            "What we need is an evening slot.",
+            "It was the repair queue that put visitors off.",
           ],
         },
       },
     },
     {
-      name: "Production: the decision you would defend differently",
+      name: "Production",
       minutes: 4,
-      teacher:
-        "Set the production task, listen without interrupting, then replay the two sentences where the emphasis sat in the wrong place and have the student re-say them.",
-      student:
-        "Speaks for two minutes, then re-says the sentences the tutor flagged.",
+      objective: "Use a precise correction and a focused proposal in a brief intervention at a meeting.",
+      studentTask: "Fill the rehearsal gaps with “the sign-up form,” “a shorter form,” and “one week,” using each once, then write the meeting intervention in Production.",
       script: {
-        say: "Last part, and it is yours. Tell me about a decision you defended at the time and would not defend now: what you said then, what you would say now, and where the emphasis falls in each version. Two minutes, no notes, and I will not interrupt you once.",
-        ask: "In the version you would say now, which word are you most hoping I remember?",
-        ifStuck:
-          "Then give me thirty seconds and one sentence each. At the time I said this, and now I would say this.",
+        say: "You're at a bike workshop meeting now. Someone wants to move the workshop, but the feedback points to its long sign-up form. Step in and get us to the change you want.",
+        ask: "Which part of your proposal can the team test without moving the workshop?",
+        ifStuck: "Start with “It was the sign-up form.” Then use “What we need is” and name the change.",
         explain: [
-          "A decision you defended reads differently once you stop defending it, and the honest version usually moves the blame from circumstance onto a choice somebody made.",
-          "Use the unreal past for what you would have done differently and a cleft for what you want remembered; one of each is enough for two minutes.",
-          "Say your version twice with the stress in different places, because the word you leave the weight on is the word I will quote back to you.",
+          "Give one piece of evidence before the correction so your listener can see why you are redirecting the discussion.",
+          "State the proposed change where it gets its own focus, then give the team one concrete action to take.",
         ],
         practice: {
-          instruction:
-            "Three sentences of your own, thirty seconds each. Say the old version, then the version you would defend now, with a stated emphasis.",
+          instruction: "Use “the sign-up form,” “a shorter form,” and “one week” once each to rehearse the intervention.",
+          example: {
+            item: "Cause cue “school holidays.” It was ___ that reduced attendance.",
+            answer: "the school holidays",
+            why: "The focus position singles out the holidays as the cause of the drop.",
+          },
           items: [
-            "Take something you approved under pressure and say what you would have done instead.",
-            "Take a deadline that slipped and name the decision rather than the circumstance.",
-            "Take a decision you still defend and state which word must carry the weight.",
+            "Obstacle. It was ___ that put people off.",
+            "Replacement. What we need is ___.",
+            "Test period. Let's try it for ___.",
           ],
           answers: [
-            "At the time I said the date was fixed; what I would say now is that it is time we admitted we set it ourselves.",
-            "It was not the supplier who slipped the date, it was our own sign-off that came three weeks late.",
-            "I stand by the cut, and the word that carries it is late: we shipped LATE rather than badly.",
+            "the sign-up form",
+            "a shorter form",
+            "one week",
           ],
         },
       },
@@ -182,216 +184,211 @@ export const C1_LESSON: TrialLesson = {
   ],
   vocab: [
     {
-      en: "a glaring omission",
-      translation: "вопиющий пропуск",
-      example:
-        "There is a glaring omission on page two: the cost of the pilot is nowhere in the document.",
+      en: "the opening hours",
+      translation: "часы работы",
+      example: "We may need to change the opening hours in winter.",
     },
     {
-      en: "a half-hearted attempt",
-      translation: "вялая попытка",
-      example:
-        "As drafted the apology is a half-hearted attempt, and every reader will hear it as one.",
+      en: "a Saturday slot",
+      translation: "время в субботнем расписании",
+      example: "The library offered us a Saturday slot.",
     },
     {
-      en: "with the benefit of hindsight",
-      translation: "оглядываясь назад",
-      example:
-        "Only with the benefit of hindsight does the first quarter look like a warning.",
+      en: "keep the venue",
+      translation: "оставить прежнее место проведения",
+      example: "We can keep the venue if we change the start time.",
     },
     {
-      en: "take issue with",
-      translation: "возражать, оспаривать",
-      example:
-        "I take issue with the word unforeseen, since we saw it coming in March.",
+      en: "miss the point",
+      translation: "упустить суть",
+      example: "We'd miss the point if we only talked about cost.",
     },
     {
-      en: "play devil's advocate",
-      translation: "играть роль адвоката дьявола",
-      example:
-        "Let me play devil's advocate for a minute: what if the client is right?",
+      en: "run a trial session",
+      translation: "провести пробное занятие",
+      example: "We can run a trial session before we print the new calendar.",
     },
     {
-      en: "at the expense of",
-      translation: "за счёт чего-либо",
-      example:
-        "The team hit the date at the expense of the testing nobody had budgeted for.",
+      en: "come straight from work",
+      translation: "прийти сразу после работы",
+      example: "A lot of people come straight from work.",
     },
     {
-      en: "call into question",
-      translation: "ставить под сомнение",
-      example:
-        "Two late deliveries were enough to call into question everything the supplier had promised.",
+      en: "look at the feedback",
+      translation: "посмотреть отзывы",
+      example: "Let's look at the feedback before we change anything.",
     },
     {
-      en: "by no means",
-      translation: "отнюдь не",
-      example:
-        "The plan is by no means reckless, but it is under-costed by a wide margin.",
+      en: "make it easier to get there",
+      translation: "упростить дорогу туда",
+      example: "A direct bus would make it easier to get there.",
     },
     {
-      en: "lose sight of",
-      translation: "упускать из виду",
-      example:
-        "We must not lose sight of the fact that nobody has read the contract.",
+      en: "before we commit",
+      translation: "прежде чем принять окончательное решение",
+      example: "Let's check the budget before we commit.",
     },
   ],
   dialogue: {
-    setting:
-      "Two colleagues turning a failed launch into a memo, ten minutes before it goes to the board",
+    setting: "Priya and Dan are reviewing turnout at their volunteer repair café.",
     lines: [
       {
-        speaker: "Nadia",
-        text: "Read the draft before I send it. Something in it is still bothering me and I cannot name it.",
+        speaker: "Dan",
+        text: "Shall we move to the library? That might make it easier to get there.",
       },
       {
-        speaker: "Gregor",
-        text: "The tone, probably. It reads as if the launch failed by itself, which is convenient for everyone in this room.",
+        speaker: "Priya",
+        text: "Let's look at the feedback. Every person who cancelled said they were at work at two.",
       },
       {
-        speaker: "Nadia",
-        text: "It is the silence that worries me. There is a glaring omission on page two: nobody mentions that we shipped without the load testing.",
+        speaker: "Dan",
+        text: "Right. If we only changed the address, we'd miss the point.",
       },
       {
-        speaker: "Gregor",
-        text: "With the benefit of hindsight that looks reckless. At the time it looked like the only way to hit the date.",
+        speaker: "Priya",
+        text: "Exactly. It was the opening hours that kept people away.",
       },
       {
-        speaker: "Gregor",
-        text: "Let me play devil's advocate: if we admit the testing was cut, the board will ask who cut it.",
+        speaker: "Dan",
+        text: "We could keep the venue and open later, so people can come straight from work.",
       },
       {
-        speaker: "Nadia",
-        text: "They will ask anyway. It is not the omission that will hurt us, it is the discovery of it afterwards.",
+        speaker: "Priya",
+        text: "We could. What we need is a Saturday slot. We can staff that more easily.",
       },
       {
-        speaker: "Gregor",
-        text: "Fair. What I object to is the phrase resource constraints. It hides a decision behind a noun.",
+        speaker: "Dan",
+        text: "Let's run a trial session next month before we commit.",
       },
       {
-        speaker: "Nadia",
-        text: "Then name the decision. The deadline was met at the expense of quality, and the apology as drafted is a half-hearted attempt.",
+        speaker: "Priya",
+        text: "Good. Could you check the room calendar this afternoon?",
       },
     ],
   },
   grammar: {
-    name: "Clefting: moving the weight onto the word you want heard",
-    rule: "A cleft splits one fact into two halves: it was the blank that puts the blame on the noun after it was, and what I object to is turns the complaint into a finding. The facts do not change, only which half a listener can quote back.",
+    name: "It-clefts and what-clefts for redirecting attention",
+    rule: "Use “It was X that…” to identify X within an event under discussion, and use “What we need is X” to present X as the proposed solution.",
     examples: [
       {
-        correct:
-          "It was the silence after the deadline that did the damage, not the delay itself.",
-        note: "The cleft loads the blame onto the silence and takes it off the delay.",
+        correct: "It was the opening hours that kept people away.",
+        note: "The hours fill the focus position because Priya is correcting the assumption that the venue was the cause.",
       },
       {
-        correct: "What the board will not forgive is finding out in the memo.",
-        note: "A what-cleft puts the real complaint in the first half, where it cannot be missed.",
-      },
-      {
-        correct: "It is not the omission that will hurt us, it is the discovery.",
-        note: "Two clefts in one sentence contrast the two halves and settle which one matters.",
+        correct: "What we need is a Saturday slot.",
+        note: "The what-clause sets up a need, and the phrase after “is” specifies the proposal.",
       },
     ],
   },
   pronunciation: {
-    name: "Nuclear stress: putting the weight on the word that means it",
-    guidance:
-      "A cleft only works if the voice lands where the grammar points: the prominent word carries the new information, and moving it earlier tells the listener to compare, correct or doubt. Russian-L1 speakers tend to spread the stress evenly, which flattens the implicature the structure just built.",
+    guidance: "Say each pair using the situations in its note. Give the capitalized words the main beat, then use the same shift in focus in your own proposal.",
     contrasts: [
       {
-        target: "It was the SILENCE that damaged trust.",
-        contrast: "It was the silence that damaged TRUST.",
-        note: "Stress first on silence and the sentence accuses; stress on trust and it merely narrates.",
+        target: "It was the opening HOURS",
+        contrast: "It was the opening hours on WEDNESDAYS",
+        note: "Give “hours” the main beat to single out the opening times, or give “Wednesdays” the beat to single out the day.",
       },
       {
-        target: "What I object to is the PHRASE.",
-        contrast: "What I object to is the phrase RESOURCE CONSTRAINTS.",
-        note: "On phrase, the objection is to the wording; on the words themselves, it is to the content.",
+        target: "a SATURDAY slot",
+        contrast: "a Saturday SLOT",
+        note: "Stress “Saturday” to contrast it with a weekday and “slot” to contrast it with something else on offer, such as a room.",
       },
       {
-        target: "Not ONCE did she apologise.",
-        contrast: "Not once did SHE apologise.",
-        note: "On once, the complaint is about frequency; on she, it is about her specifically.",
+        target: "It WAS the form",
+        contrast: "It was the FORM",
+        note: "Stress “was” to insist that a disputed claim is true and “form” to identify which thing caused the problem.",
       },
     ],
   },
   exercises: [
     {
       kind: "gap",
-      prompt: "It was the omission on page two ___ did the damage, not the delay itself.",
+      prompt: "Complete the it-cleft with that, what, or than. It was the timing ___ kept people away.",
+      example: {
+        item: "Complete the it-cleft with that, what, or than. It was the address ___ confused people.",
+        answer: "that",
+        why: "“That” introduces the clause about what the address did.",
+      },
+      hint: "The blank links the focused noun phrase to the rest of the event.",
       answer: "that",
-      hint: "an it-cleft needs one joining word after the noun",
     },
     {
       kind: "choice",
-      prompt: "Which version puts the blame on the silence rather than on the delay?",
+      prompt: "The chair blames the venue for low turnout. Choose the it-cleft that singles out the opening hours as the cause of low turnout.",
+      example: {
+        item: "Which it-cleft singles out the booking link, “It was the booking link that failed” or “It was on Tuesday that the link failed”?",
+        answer: "It was the booking link that failed.",
+        why: "The booking link sits after “It was,” where the sentence places its focus.",
+      },
+      hint: "Look for the focused phrase immediately after “It was.”",
       options: [
-        "We delayed the launch and nobody explained why.",
-        "It was the silence around the delay that damaged trust.",
-        "The delay damaged trust because of the silence.",
-        "Trust was damaged by the delay and by the silence.",
+        "It was the venue that kept people away.",
+        "It was the opening hours that kept people away.",
+        "What we need is longer opening hours.",
+        "It was after the opening hours changed that we ran the survey.",
       ],
       answer: 1,
     },
     {
-      kind: "choice",
-      prompt:
-        "Which sentence states the complaint as a finding rather than as an accusation against a person?",
-      options: [
-        "What the memo never states is who cut the testing.",
-        "You cut the testing and everyone here knows it.",
-        "The testing was cut, and somebody signed it off.",
-        "Whoever cut the testing should say so in writing.",
+      kind: "match",
+      prompt: "Match each line to the focus it supplies. The lines are “It was the room that let us down,” “It was on Monday that the room became unavailable,” “What we need is a Saturday slot,” and “What we already have is a team of volunteers.” The labels are “time of the change,” “resource in place,” “source of the problem,” and “proposed solution.”",
+      example: {
+        item: "It was Priya who handled the bookings.",
+        answer: "person responsible for bookings",
+        why: "The cleft identifies who took responsibility for that job.",
+      },
+      hint: "Find the phrase that fills the focus position before you choose a label.",
+      pairs: [
+        ["It was the room that let us down", "source of the problem"],
+        ["It was on Monday that the room became unavailable", "time of the change"],
+        ["What we need is a Saturday slot", "proposed solution"],
+        ["What we already have is a team of volunteers", "resource in place"],
       ],
-      answer: 0,
     },
     {
-      kind: "match",
-      prompt: "Match each chunk to the move it makes in an argument.",
-      pairs: [
-        ["take issue with", "disagree with it on the record"],
-        ["play devil's advocate", "argue the other side on purpose"],
-        ["at the expense of", "gained by costing something else"],
-        ["by no means", "emphatically not, said with care"],
-        ["lose sight of", "stop noticing the thing that mattered"],
-      ],
+      kind: "transform",
+      prompt: "Rewrite “We need a clearer sign-up form” to focus the form. Start with “What we need is” and keep the original noun phrase.",
+      example: {
+        item: "We need an evening slot. Start with “What we need is.”",
+        answer: "What we need is an evening slot.",
+        why: "The what-clause sets up the need and gives the proposed slot its own focus after “is.”",
+      },
+      hint: "Move the whole noun phrase, including its article, to the end.",
+      answer: "What we need is a clearer sign-up form.",
     },
   ],
   production: {
-    instruction:
-      "Tell me about a decision you defended at the time and would not defend now. Give me what you said then, what you would say now, and where the emphasis falls in each version.",
-    writtenInstruction:
-      "Write about a decision you defended at the time and would not defend now. Set out what you said then, what you would say now, and where the emphasis falls in each version.",
+    instruction: "At the bike workshop meeting, respond to my suggestion that we move. Use the evidence that three visitors abandoned the long sign-up form, then get us to a one-week test of a shorter form.",
+    writtenInstruction: "Write your brief intervention for a bike workshop meeting where someone has suggested moving. Three visitors said they gave up on the long sign-up form. Propose testing a shorter form for one week.",
     requirements: [
-      "Use the unreal past at least once, as a reproach or a regret.",
-      "Use one cleft, and say out loud which word carries the weight.",
-      "Take two items from the vocabulary list and use them as they were taught.",
+      "Use the visitor feedback to support an it-cleft that identifies the obstacle.",
+      "Use a what-cleft to propose the replacement.",
+      "Close with a one-week test and a way to see if it helps.",
     ],
-    model:
-      "At the time I said we had no choice but to ship. What I would say now is that it is time we stopped calling a decision a constraint: we cut the testing ourselves, and a half-hearted attempt to explain that in a footnote fooled nobody.",
+    model: "Before we look at other venues, three people told us they gave up halfway through booking. It was the sign-up form that put them off. What we need is a shorter form that asks for a name, a contact number and the type of repair. Let's keep the workshop where it is and try that form for one week. Then we can compare how many people finish booking.",
   },
   wrapUp: {
-    achieved:
-      "You can move a fact out of plain reporting into a cleft, and you can hear where the stress has to land for the structure to mean anything.",
-    nextStep:
-      "Take the memo from the dialogue and rewrite its opening two sentences as a what-cleft and an it-cleft, then read both aloud and note which one you would send.",
+    achieved: "You can use one cleft to identify the cause and another to make the proposed change stand out.",
+    nextStep: "Practise moving the focus to a person, a reason, or a time as the discussion changes.",
     watchFor: [
-      "Articles slipping in front of abstract nouns in exactly the sentences they have just made more formal: the silence, a decision, the testing.",
-      "Register drift in the other direction, so it-clefts and by no means creep into conversation where a plain sentence would be braver.",
-      "Stress spread evenly across a cleft, which leaves the structure correct and the meaning lost.",
+      "Put the phrase you are contrasting directly after “It was.”",
+      "Keep the proposal after “What we need is.”",
+      "Give the focused words enough stress for the listener to hear the correction.",
+    ],
+    selfCheck: [
+      "Can you underline the phrase that corrects Dan's assumption about the venue?",
+      "Can you rewrite “The form put people off” with “It was” so that the form gets the focus?",
+      "Can you read your proposal aloud twice, first stressing the problem and then giving the new solution its own beat?",
     ],
   },
   playbook: {
-    opening:
-      "We have twenty minutes and one question worth the time: what did you mean, and what did the room hear? Take a sentence you said at work this week that you would sharpen now, and give me the version that came out of your mouth rather than the one you would like to have said.",
-    closing:
-      "You now have one structure and the habit of listening for the beat, and the habit is the part that will not stay in the lesson. Before the next call, rewrite the opening two sentences of the memo from our dialogue as a what-cleft and an it-cleft, read both aloud, and note which one you would actually send. The full lesson takes the same point through unreal past and register, with twice the practice.",
-    correction:
-      "Correct the form of the cleft every time it slips, and correct the article in front of the abstract noun, since the structure is what makes the noun feel formal. Correct misplaced nuclear stress on the spot by making them say the line twice. Let go of minor slips that do not change who gets the blame: a dropped auxiliary in fast speech, a preposition choice inside an idiom, and any vocabulary they reach for and get nearly right.",
+    opening: "In twenty minutes, you'll practise stopping a meeting from solving the wrong problem and giving it a specific change to consider.",
+    closing: "You moved the discussion from the venue to the form and gave the group a test. Keep working on where your main beat falls, because it tells us which part you're correcting. Next, you'll shift that focus in response to a different objection.",
+    correction: "In the drill, I'll stop you if the wrong phrase lands after “It was” or if the what-clause loses its link to the proposal. In the meeting, I'll wait until you finish and have you replay one line with clearer focus. I'll leave slips alone if they don't affect the claim or the proposal.",
     onScreen: [
-      "The warm-up sentence, written twice: as they said it, and as they meant it.",
-      "The two cleft frames, it was the blank that and what I object to is, with the blame-carrying half underlined.",
-      "The three stress pairs, each written twice with the stressed word capitalised.",
+      "Lesson objective",
+      "Two possible explanations, venue and opening hours",
+      "The cancellation note “I was at work at two”",
     ],
   },
 };

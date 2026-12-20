@@ -1,372 +1,377 @@
-/**
- * A1 trial lesson: "First Contact".
- *
- * Scope is deliberately the A1 survival kit: the verb *be*, basic wh-questions,
- * *this is*, and the three questions a false beginner needs in the next 24
- * hours (who you are, where you are from, what it costs). The interference
- * being fixed without ever naming it: the missing copula ("I from Russia") and
- * English question word order.
- *
- * Twenty minutes, five stages: warm-up, phrases, dialogue, be + questions,
- * production. The pronunciation point is a field on the lesson, not its own
- * timed stage, because a beginner cannot hold the grammar and the mouth at
- * once in a trial call.
- */
-
+// A1 trial lesson: "Is This Your Bag?"
+//
+// Twenty minutes, five stages: warm-up, vocabulary, dialogue, core language,
+// production. The learner-facing layer (objective, studentTask, worked
+// examples, selfCheck) prints in the student lesson PDF; the script layer
+// prints only in the tutor script.
 import type { TrialLesson } from "../types";
 
 export const A1_LESSON: TrialLesson = {
   level: "A1",
-  title: "First Contact: Introducing Yourself",
-  promise:
-    "By the end you can introduce yourself, ask someone their name and country, and get through a first conversation without switching to Russian.",
+  title: "Is This Your Bag?",
+  objective: "You can say what is in a lost bag and where to find it.",
+  promise: "You can give a lost-property worker enough details to identify your bag.",
   durationMin: 20,
-  focus:
-    "A1 is short sentences with the verb be, a handful of everyday questions, and saying them out loud to a stranger before your brain has time to translate.",
+  focus: "You use there is and there are to introduce things and say where they are.",
   stages: [
     {
       name: "Warm-up",
       minutes: 3,
-      teacher:
-        "Say hello and introduce yourself in three short sentences. Then ask three easy questions: name, country, job. Write the answers on the board exactly as they come, because you come back to them in the last stage.",
-      student:
-        "Answers in single words or short phrases. Nobody corrects anything yet.",
+      objective: "Learn to spot whether a phrase means one thing or more than one.",
+      studentTask: "Read the example, write ONE or MORE for each item, and say each phrase aloud.",
       script: {
-        say: "Hello. I am your teacher today. My name is Dima. I am from Russia, and I live in Kazan. Now you. Start with your name.",
-        ask: "What is your name?",
-        ifStuck:
-          "One word only. Your name. Say it like this: my name is Anna.",
+        say: "Your bag is missing. Let's start with the things that are easy to count.",
+        ask: "In the phrase “two keys,” how many keys are there?",
+        ifStuck: "Hold up two fingers. Point to one finger and say “one key.” Point to both and say “two keys.”",
         explain: [
-          "In English a sentence needs a small verb. We use am, is, or are.",
-          "With I we use am. So we say: I am Anna.",
-          "To give your name we say: my name is Anna.",
-          "You do not need the word I in that sentence. My name is enough.",
+          "You can say “a key” when you mean one key.",
+          "After “two,” you say “keys” with an s at the end.",
         ],
         practice: {
-          instruction:
-            "Now you. Say each sentence out loud and put in the missing word.",
+          instruction: "Read each phrase and say ONE or MORE.",
+          example: {
+            item: "three pens",
+            answer: "MORE",
+            why: "Three pens means more than one thing.",
+          },
           items: [
-            "I ___ Anna.",
-            "My name ___ Dima.",
-            "I ___ from Russia.",
-            "My name ___ Lena.",
+            "a bag",
+            "two keys",
+            "a ticket",
           ],
-          answers: ["am", "is", "am", "is"],
+          answers: ["ONE", "MORE", "ONE"],
         },
       },
     },
     {
       name: "Vocabulary",
       minutes: 4,
-      teacher:
-        "Present the nine phrases in two groups: introductions, then café. Read each one, have the student repeat it, then ask for one true sentence. Keep am and is underlined on the screen the whole time.",
-      student:
-        "Repeats each phrase, then makes it true about themselves in one short sentence.",
+      objective: "Learn chunks that tell you what to look for and where to look.",
+      studentTask: "Read the English chunks and Russian meanings, then label each phrase THING or PLACE and read it aloud.",
       script: {
-        say: "Here are nine short phrases. I say one, you say it back. Then you change one word to be true for you. First: my name is. Your turn.",
-        ask: "Which phrase can you use right now?",
-        ifStuck:
-          "No sentence yet. Just repeat after me: my name is. Good. Now add your name: my name is Anna.",
+        say: "You need two details for a good clue. Start with the thing, then show me the place.",
+        ask: "Does “in the side pocket” name a thing or give its place?",
+        ifStuck: "Point to a bag. Now point inside a pocket. Say “bag” for the thing and “in the pocket” for the place.",
         explain: [
-          "These phrases are ready to use. You do not change the grammar.",
-          "Only the last word changes. My name is Anna. I work in a shop.",
-          "Keep the small word in. For example: I am from Russia, not I from Russia.",
-          "Say them slowly at first. Slow and correct is better than fast.",
+          "In “a bus ticket,” the word “bus” tells you what kind of ticket it is.",
+          "If the keys are “in the front pocket,” you open the pocket to find them.",
+          "Use “on the seat” for something you can see on top of the seat.",
         ],
         practice: {
-          instruction:
-            "Now you. Change the last word so the phrase is true for you.",
+          instruction: "Read each chunk and say THING or PLACE.",
+          example: {
+            item: "a water bottle",
+            answer: "THING",
+            why: "A water bottle is something you can pick up.",
+          },
           items: [
-            "My name is ___.",
-            "I am from ___.",
-            "I live in ___.",
-            "I work in ___.",
+            "on the seat",
+            "a bus ticket",
+            "in the side pocket",
           ],
-          answers: [
-            "My name is Anna.",
-            "I am from Russia.",
-            "I live in Kazan.",
-            "I work in a shop.",
-          ],
+          answers: ["PLACE", "THING", "PLACE"],
         },
       },
     },
     {
-      name: "Dialogue: a café near the metro",
+      name: "Dialogue",
       minutes: 3,
-      teacher:
-        "Read the dialogue aloud once while the student listens without reading. Then read it again, one part each. Ask two comprehension questions: where the customer is from, and what the coffee costs.",
-      student:
-        "Follows the conversation, answers the two questions, then reads their part aloud.",
+      objective: "Find the details that show which bag is Nina's.",
+      studentTask: "Read the dialogue aloud twice, once per speaker, then copy the exact phrase that says where each thing is on the bus.",
       script: {
-        say: "Now a short conversation in a café. I am Lena. You are a customer. Listen first, do not read. Then we read it together, one part each.",
-        ask: "So where is the customer from?",
-        ifStuck:
-          "Just one line. I say: where are you from. You say: I am from Russia.",
+        say: "I'll read Sam's lines. You read Nina's. Look for three clues about where things are.",
+        ask: "Where does Nina say the keys are?",
+        ifStuck: "Find the line with “two keys.” Read the words after “keys.”",
         explain: [
-          "In the café we use short, polite sentences.",
-          "The question is: where are you from? The verb comes first.",
-          "We answer with am: I am from Russia.",
-          "For a price we ask: how much is it? We answer: it is three euros.",
+          "Sam starts with the colour and the place of the bag so Nina can picture it.",
+          "Nina gives two different pockets as clues, so you need the words “front” and “side.”",
         ],
         practice: {
-          instruction: "Now you. I ask a short question. You answer out loud.",
+          instruction: "Find each thing in the dialogue and read the phrase that gives its place on the bus.",
+          example: {
+            item: "water bottle",
+            answer: "next to the bag",
+            why: "Nina says the bottle is next to the bag in her last clue.",
+          },
           items: [
-            "Where are you from?",
-            "What is your name?",
-            "How much is it?",
-            "What time is it?",
+            "blue bag",
+            "keys",
+            "bus ticket",
           ],
           answers: [
-            "I am from Russia.",
-            "My name is Dima.",
-            "It is three euros.",
-            "It is nine o'clock.",
+            "on the seat",
+            "in the front pocket",
+            "in the side pocket",
           ],
         },
       },
     },
     {
-      name: "Grammar: the verb be and question order",
+      name: "Core language",
       minutes: 6,
-      teacher:
-        "Draw am, is, are in three columns with one example under each and elicit the rule. Then show that the verb moves to the front in a question. Model where and very side by side once, and listen for where without passing it through the teeth.",
-      student:
-        "Builds four sentences about themselves, turns two of them into questions, and says where and very once each.",
+      objective: "Choose there is or there are to start a sentence about what you can find.",
+      studentTask: "Read the rule and both grammar examples, then fill each blank with is or are and read the complete sentence.",
       script: {
-        say: "Look at the screen. Three words: am, is, are. Am goes with I. Is goes with he, she, it. Are goes with you, we, they. One more thing: in a question the verb goes first.",
-        ask: "So how do you say it: where are you from, or where you are from?",
-        ifStuck:
-          "Copy my sentence. I am from Russia. Now say it about you. Only change the country.",
+        say: "Now you can give a clue in a full sentence. Start with “There is” or “There are.”",
+        ask: "Which word completes “There ___ two keys”?",
+        ifStuck: "Cover the blank and count the keys first. Two keys go with “are.”",
         explain: [
-          "Am goes with I. We say: I am a student.",
-          "Is goes with he, she and it. We say: she is a teacher.",
-          "Are goes with you, we and they. We say: you are my friend.",
-          "In a question the verb goes first. So: where are you from?",
+          "Use “There is” when the thing you name comes as one, like “a blue bag.”",
+          "Use “There are” when you name more than one, like “two keys.”",
+          "Put the place at the end so you can hear the thing before its location.",
         ],
         practice: {
-          instruction: "Now you. Complete each question or sentence out loud.",
+          instruction: "Fill each blank with is or are, then say the whole sentence.",
+          example: {
+            item: "There ___ a pen in the bag.",
+            answer: "is",
+            why: "A pen means one pen, so you use “is.”",
+          },
           items: [
-            "I ___ from Russia.",
-            "She ___ a teacher.",
-            "Where ___ you from?",
-            "___ you a student?",
-            "This ___ my friend.",
+            "There ___ two keys in the front pocket.",
+            "There ___ a bus ticket in the side pocket.",
+            "There ___ two bags on the seat.",
           ],
-          answers: ["am", "is", "are", "Are", "is"],
+          answers: ["are", "is", "are"],
         },
       },
     },
     {
-      name: "Production and wrap-up",
+      name: "Production",
       minutes: 4,
-      teacher:
-        "Run the production task as a role play: you are the new colleague and know nothing. Then read the wrap-up aloud, set the homework, and show the sentences you wrote in the warm-up beside what they said now.",
-      student:
-        "Introduces themselves from memory, asks two questions back, then repeats the model answer once.",
+      objective: "Put the clues together to identify a missing bag.",
+      studentTask: "Complete the three clues with is or are, then follow the written instruction in Production and read your message aloud.",
       script: {
-        say: "Last part. I am a new colleague. I know nothing about you. No notes now. You tell me your name, your country, and your job. Then you ask me two questions.",
-        ask: "Can you say all of that again without looking at the screen?",
-        ifStuck:
-          "Only three sentences. My name is. I am from. I work in. Go slowly.",
+        say: "You have lost a green bag. Say the three clues once, then put them together in a message for the bus station.",
+        ask: "What is your clue about the two coins?",
+        ifStuck: "Start with “There are two coins.” Add the place from your clue card.",
         explain: [
-          "You know enough for a real introduction now.",
-          "Every sentence needs am or is. My name is Dima. I am from Russia.",
-          "After three sentences, ask a question. The verb goes first.",
-          "Ask two questions back: where are you from? What is your job?",
+          "Start with “I lost my bag” so the worker knows why you are calling.",
+          "Use one sentence for each clue so the worker can check each thing as you speak.",
         ],
         practice: {
-          instruction: "Now you. Say each short answer out loud. Full sentence.",
+          instruction: "Fill each blank with is or are to get your clues ready.",
+          example: {
+            item: "There ___ a phone in the bag.",
+            answer: "is",
+            why: "You are talking about one phone, so the verb is “is.”",
+          },
           items: [
-            "Say your name and your country.",
-            "Say where you live.",
-            "Ask me where I am from.",
-            "Ask me what my job is.",
+            "There ___ a green bag under the seat.",
+            "There ___ two coins in the front pocket.",
+            "There ___ a water bottle in the side pocket.",
           ],
-          answers: [
-            "My name is Dima. I am from Russia.",
-            "I live in Kazan.",
-            "Where are you from?",
-            "What is your job?",
-          ],
+          answers: ["is", "are", "is"],
         },
       },
     },
   ],
   vocab: [
     {
-      en: "my name is",
-      translation: "меня зовут",
-      example: "Hello, my name is Dima.",
+      en: "a blue bag",
+      translation: "синяя сумка",
+      example: "I can see a blue bag from here.",
     },
     {
-      en: "I am from",
-      translation: "я из",
-      example: "I am from Russia.",
+      en: "on the seat",
+      translation: "на сиденье",
+      example: "Your coat is on the seat.",
     },
     {
-      en: "Where are you from?",
-      translation: "Откуда вы?",
-      example: "Excuse me. Where are you from?",
+      en: "two keys",
+      translation: "два ключа",
+      example: "I have two keys for the flat.",
     },
     {
-      en: "I live in",
-      translation: "я живу в",
-      example: "I live in Moscow.",
+      en: "in the front pocket",
+      translation: "в переднем кармане",
+      example: "My phone is in the front pocket.",
     },
     {
-      en: "I work in a shop",
-      translation: "я работаю в магазине",
-      example: "I work in a shop near the metro.",
+      en: "a bus ticket",
+      translation: "билет на автобус",
+      example: "She needs a bus ticket today.",
     },
     {
-      en: "This is my friend",
-      translation: "это мой друг",
-      example: "This is my friend, Olga.",
+      en: "in the side pocket",
+      translation: "в боковом кармане",
+      example: "My pen is in the side pocket.",
     },
     {
-      en: "Nice to meet you.",
-      translation: "Приятно познакомиться.",
-      example: "Hello, Anna. Nice to meet you.",
+      en: "at the bus station",
+      translation: "на автовокзале",
+      example: "My brother is at the bus station.",
     },
     {
-      en: "How much is it?",
-      translation: "Сколько это стоит?",
-      example: "Excuse me. How much is it?",
+      en: "a water bottle",
+      translation: "бутылка для воды",
+      example: "I carry a water bottle to work.",
     },
     {
-      en: "What time is it?",
-      translation: "Который час?",
-      example: "Sorry. What time is it?",
+      en: "under the seat",
+      translation: "под сиденьем",
+      example: "My bag is under the seat.",
     },
   ],
   dialogue: {
-    setting: "A small café near the metro, Monday morning. Lena works here.",
+    setting: "Nina calls Sam at the bus station to ask about her lost bag.",
     lines: [
-      { speaker: "Lena", text: "Hello. My name is Lena." },
-      { speaker: "You", text: "Hello, Lena. Nice to meet you." },
-      { speaker: "Lena", text: "Where are you from?" },
-      { speaker: "You", text: "I am from Russia. I live in Kazan." },
-      { speaker: "Lena", text: "What is your job?" },
-      { speaker: "You", text: "I work in a shop. And you?" },
-      { speaker: "Lena", text: "I work here. This is my family café." },
-      { speaker: "You", text: "How much is a coffee? Oh, and what time is it?" },
+      {
+        speaker: "Nina",
+        text: "Hi. I lost my bag on the bus.",
+      },
+      {
+        speaker: "Sam",
+        text: "I'm on the bus now. There is a blue bag on the seat.",
+      },
+      {
+        speaker: "Nina",
+        text: "Mine is blue. There are two keys in the front pocket.",
+      },
+      {
+        speaker: "Sam",
+        text: "Yes, I can see the keys. What else is in your bag?",
+      },
+      {
+        speaker: "Nina",
+        text: "There is a bus ticket in the side pocket.",
+      },
+      {
+        speaker: "Sam",
+        text: "Yes, that's here too. Is this your bottle?",
+      },
+      {
+        speaker: "Nina",
+        text: "Yes, there's a water bottle next to the bag.",
+      },
+      {
+        speaker: "Sam",
+        text: "OK. Your bag will be at the bus station office.",
+      },
     ],
   },
   grammar: {
-    name: "The verb be: am, is, are, and question order",
-    rule:
-      "Use am with I, is with he, she, it and this, and are with you, we and they. A short sentence still needs the verb. In a question the verb comes first: Where are you from?",
+    name: "There is and there are",
+    rule: "Start with “There is” for one thing and “There are” for more than one, then name the thing and give its place.",
     examples: [
       {
-        correct: "I am from Russia.",
-        wrong: "I from Russia.",
-        note: "Russian has no verb in the present, English does. Keep am after I.",
+        correct: "There is a blue bag on the seat.",
+        note: "A blue bag means one bag.",
       },
       {
-        correct: "Where are you from?",
-        note: "Are comes before you. Russian puts the question word first and keeps the order.",
-      },
-      {
-        correct: "This is my friend.",
-        note: "Use this is to put one person or thing in front of someone.",
+        correct: "There are two keys in the front pocket.",
+        wrong: "There is two keys in the front pocket.",
+        note: "Two keys means more than one key.",
       },
     ],
   },
   pronunciation: {
-    name: "w and v: two different sounds",
-    guidance:
-      "Russian has no w sound, so where can come out as vere and very as wery. For w, round your lips before the sound starts and keep your teeth away from your lip. For v, the top teeth touch the bottom lip.",
+    guidance: "Say each pair slowly, then put the first word or phrase back into a clue about a bag.",
     contrasts: [
       {
-        target: "where",
-        contrast: "very",
-        note: "Where starts with round lips; very starts with teeth on the bottom lip.",
+        target: "bag",
+        contrast: "back",
+        note: "Finish “bag” with the /g/ sound you hear at the start of “go.”",
       },
       {
-        target: "wine",
-        contrast: "vine",
-        note: "Wine is a drink with round lips; vine is a plant with a biting v.",
+        target: "seat",
+        contrast: "sit",
+        note: "Use the vowel in “see” for “seat.”",
       },
       {
-        target: "west",
-        contrast: "vest",
-        note: "West is one lip shape; vest needs the teeth. Keep them apart in the west.",
+        target: "key",
+        contrast: "keys",
+        note: "Add a short buzzing sound at the end of “keys.”",
       },
     ],
   },
   exercises: [
     {
       kind: "gap",
-      prompt: "I ___ from Russia.",
-      answer: "am",
-      hint: "use the verb be with I",
+      prompt: "Fill the blank with is or are. There ___ two tickets in the bag.",
+      example: {
+        item: "There ___ a key on the seat.",
+        answer: "is",
+        why: "A key means one key, so you use “is.”",
+      },
+      hint: "Look for the number before “tickets.”",
+      answer: "are",
     },
     {
       kind: "choice",
-      prompt: "Choose the correct question.",
+      prompt: "Choose the sentence that puts a blue bag below the seat.",
+      example: {
+        item: "Which phrase means “below the table,” on the table or under the table?",
+        answer: "under the table",
+        why: "“Under” tells you to look below the table.",
+      },
+      hint: "One sentence names a place below something.",
       options: [
-        "Where you are from?",
-        "You are from where?",
-        "Where are you from?",
+        "There is a blue bag on the seat.",
+        "There is a blue bag under the seat.",
+        "There is a blue bag in the side pocket.",
       ],
-      answer: 2,
-    },
-    {
-      kind: "transform",
-      prompt: "Turn this into a question: You are from Spain.",
-      answer: "Are you from Spain?",
+      answer: 1,
     },
     {
       kind: "match",
-      prompt: "Match each question to the answer you would give.",
+      prompt: "Match each English chunk to its Russian meaning. English chunks in order are “on the seat,” “a bus ticket,” “under the seat,” and “in the side pocket.” Choose from «под сиденьем», «в боковом кармане», «на сиденье», and «билет на автобус».",
+      example: {
+        item: "a blue bag",
+        answer: "синяя сумка",
+        why: "“Blue” gives the colour of the bag.",
+      },
+      hint: "Find the ticket first, then match the three places.",
       pairs: [
-        // Sourced from the dialogue the student has just heard: "What is your
-        // job?" / "I work in a shop." A match that drills questions the call
-        // never introduced asks the student to guess rather than recognise.
-        ["What is your job?", "I work in a shop."],
-        ["Where are you from?", "I am from Russia."],
-        ["What time is it?", "It is nine o'clock."],
-        ["How much is coffee?", "Three euros, please."],
+        ["on the seat", "на сиденье"],
+        ["a bus ticket", "билет на автобус"],
+        ["under the seat", "под сиденьем"],
+        ["in the side pocket", "в боковом кармане"],
       ],
+    },
+    {
+      kind: "transform",
+      prompt: "Change “There is a key on the seat” so it says “two keys.” Keep the place and write the full sentence without a contraction.",
+      example: {
+        item: "There is a pen in the bag. Change “a pen” to “two pens.”",
+        answer: "There are two pens in the bag.",
+        why: "When you change one pen to two pens, the verb changes to “are.”",
+      },
+      hint: "Change the verb as well as the number.",
+      answer: "There are two keys on the seat.",
     },
   ],
   production: {
-    instruction:
-      "Introduce yourself to a new colleague at work. They know nothing about you, and you cannot use your notes.",
-    writtenInstruction:
-      "Write an introduction for a new colleague at work. They know nothing about you.",
+    instruction: "Pretend you're calling the bus station. Tell me you lost your bag, then use the three clues above so I can find it.",
+    writtenInstruction: "Write a short message to the bus station about your lost bag. Use the three clues from Stage 5, then read the message aloud.",
     requirements: [
-      "Say your name, your country and your job. Each sentence needs am or is.",
-      "Ask them two questions, with the verb at the front.",
-      "At least five sentences, no notes.",
+      "Say that you lost your bag on the bus.",
+      "Say where the green bag, the two coins, and the water bottle are.",
+      "Use both “There is” and “There are.”",
     ],
-    model:
-      "Hello. My name is Dima, and I am from Russia. I live in Kazan. I work in a shop. This is my first week here. Where are you from? What is your job? Nice to meet you.",
+    model: "Hello. I lost my bag on the bus today. There is a green bag under the seat. I think it is my bag. There are two coins in the front pocket. There is a water bottle in the side pocket. The bottle is white. My name is Alex. Can you look for the bag, please? I am at the bus station now.",
   },
   wrapUp: {
-    achieved:
-      "The student can introduce themselves, answer three personal questions, and ask them back with the verb first.",
-    nextStep:
-      "Homework: the four worksheet items plus five sentences about yourself, written down and read aloud once.",
+    achieved: "You can name a thing, give its place, and choose is or are for a lost-bag clue.",
+    nextStep: "Practise asking where something is and answering with a full clue.",
     watchFor: [
-      "A sentence with no verb: 'I from Russia'. Stop it the moment it appears.",
-      "Question word order, 'Where you are from?'. Have them move the verb themselves.",
-      "Missing articles before jobs: 'I am teacher' instead of 'I am a teacher'.",
+      "Use are when your clue starts with two or more things.",
+      "Check that you say which pocket you mean.",
+    ],
+    selfCheck: [
+      "Can you finish “There ___ two coins” without looking at the rule?",
+      "Can you write a clue for one bottle in the side pocket and check it against the model?",
+      "Can you point to two different places that show “on the seat” and “under the seat”?",
     ],
   },
   playbook: {
-    opening:
-      "Hello, and thank you for the call. My name is Dima. I am from Russia, and I teach English. We have twenty minutes. We will not use Russian. Say one short sentence now: your name.",
-    closing:
-      "Good work today. You introduced yourself, you asked questions, and you used am and is. That is real progress at A1. Next step: the four exercises on the sheet, then five sentences about yourself, written down and read aloud once. See you at the next lesson.",
-    correction:
-      "Correct two things and only two: a sentence with no verb, such as 'I from Russia', and a question in the wrong order, such as 'Where you are from'. Fix them once, clearly, and have the student say it correctly. Let go of articles, small word endings, and any hesitation in the middle of a sentence. Write those down and keep them for the next lesson.",
+    opening: "In twenty minutes, you'll be able to give three clues about a lost bag. Let's see if your clues can get it back.",
+    closing: "You gave me clues I can check. The verb is the part to keep checking when the number changes. Next, you'll practise asking for the same details.",
+    correction: "When you switch is and are in the drill, I'll point to the number and let you try again. When you give all your clues, I'll wait until you finish and fix one is or are error. I'll let small mistakes with a or the pass when the clue is clear.",
     onScreen: [
-      "The joined sentence 'I am from Russia' with am underlined.",
-      "Three columns: am, is, are, with one example under each.",
-      "The question 'Where are you from?' with the verb circled.",
-      "The four worksheet exercises, answers hidden.",
+      "Lesson objective",
+      "“a key” beside “two keys”",
+      "The first lost-bag clue with the verb blanked out",
     ],
   },
 };

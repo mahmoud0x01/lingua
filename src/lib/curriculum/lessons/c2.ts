@@ -1,181 +1,184 @@
-/*
- * C2 trial lesson: connotation, restriction and irony — no new grammar, only
- * the control that separates a fluent near-miss from the word that was meant.
- *
- * Twenty minutes, five stages. The forty-minute lesson repeats the connotation
- * work across an eight-pair set and adds a second production; the trial keeps
- * the sharpest pair, the collocation test and one verdict the student delivers
- * twice.
- */
-
+// C2 trial lesson: "Yes to Two Fridays"
+//
+// Twenty minutes, five stages: warm-up, vocabulary, dialogue, core language,
+// production. The learner-facing layer (objective, studentTask, worked
+// examples, selfCheck) prints in the student lesson PDF; the script layer
+// prints only in the tutor script.
 import type { TrialLesson } from "../types";
 
 export const C2_LESSON: TrialLesson = {
   level: "C2",
-  title: "Correct, But Not What You Meant",
-  promise:
-    "By the end you can hear the difference between two options that are both correct and choose the one that means exactly what you meant.",
+  title: "Yes to Two Fridays",
+  objective: "You can express the same limited endorsement in a private exchange and in public minutes without giving either audience a stronger commitment.",
+  promise: "You can back a sensible next step without letting your support turn into approval for the whole plan.",
   durationMin: 20,
-  focus:
-    "C2 is not more grammar: at this level the errors that survive are tonal — a word that fits the sentence and not the situation, or a collocation that is one shade off, and the listener registers it without being able to say why.",
+  focus: "You adjust register and the scope of endorsement through wording, placement, and tone.",
   stages: [
     {
-      name: "Warm-up: two correct answers",
+      name: "Warm-up",
       minutes: 3,
-      teacher:
-        "Put two sentences with a swapped near-synonym on the board and ask which one the student would trust less. Do not name the words yet; let them argue from instinct first.",
-      student: "Picks a version and says what it makes them assume about the writer.",
+      objective: "Identify what a speaker has actually agreed to authorize.",
+      studentTask: "Label each decision PILOT ONLY, REGULAR OPENING, or NO DECISION based on what the wording authorizes.",
       script: {
-        say: "I have two sentences on the screen. Both are grammatical, both are true, and I would not trust them equally. Read them once, then tell me which one you believe less — before you explain why.",
-        ask: "Which sentence makes you assume something about the person who wrote it?",
-        ifStuck:
-          "Start with the one you would rather receive in an email. Then tell me what the other one quietly does to you.",
+        say: "The museum director wants a yes or no on staying open late. You're ready to agree to two more Fridays, and people are already talking about a permanent change.",
+        ask: "If you agree to two more Fridays on a trial basis, what have you authorized beyond those two dates?",
+        ifStuck: "Underline “two more Fridays.” Imagine someone booking a third Friday and see whether the decision covers it.",
         explain: [
-          "Both sentences are true and both are grammatical, which is the whole problem. Accuracy is not what separates them.",
-          "One of them is saying something about the writer that it never states: a judgement, a distance, a hint that the reader should already know.",
-          "At this level the error is not a wrong word. It is the right word in a room where it does not belong.",
+          "Approval of two more dates authorizes a finite trial, even if everyone hopes it will lead to more.",
+          "A decision to review the figures says when you will revisit the question and leaves authorization open.",
+          "An open-ended change to the timetable carries a commitment beyond the trial dates.",
         ],
         practice: {
-          instruction: "Three quick judgements, out loud, one sentence each.",
+          instruction: "Label the authorization PILOT ONLY, REGULAR OPENING, or NO DECISION.",
+          example: {
+            item: "We'll consider the proposal after we see the figures.",
+            answer: "NO DECISION",
+            why: "The review is scheduled, but no opening has been authorized.",
+          },
           items: [
-            "Which of the two would you trust less, and in one word: why?",
-            "If this had been written about you, would you be annoyed?",
-            "Which word did the work?",
+            "Let's authorize two more late Fridays and review after the second.",
+            "Put late Fridays on the regular timetable from next month.",
+            "Leave the proposal open until finance gets back to us.",
           ],
           answers: [
-            "Accept any single word that names the judgement: cold, dismissive, careful, smug.",
-            "Either answer is fine, as long as they name the sentence that caused it.",
-            "The near-synonym, not the verb. If they name the wrong word, that gap is the lesson.",
+            "PILOT ONLY",
+            "REGULAR OPENING",
+            "NO DECISION",
           ],
         },
       },
     },
     {
-      name: "Connotation: the word that keeps company",
+      name: "Vocabulary",
       minutes: 4,
-      teacher:
-        "Work through the diligent and industrious pair, then the two words in the vocabulary list that carry a verdict. For each, ask what company the word keeps, then have the student state the judgement they want and pick accordingly.",
-      student:
-        "Sorts each pair by who would say it and about whom, then defends one choice.",
+      objective: "Distinguish expressions that give a temporary limit, a considered judgment, or reluctant acceptance.",
+      studentTask: "Read the vocabulary examples, then choose from “on balance,” “for now,” “as it stands,” and “I can live with it” for each implication.",
       script: {
-        say: "Here are two words that mean hard-working, and I would not use them in the same sentence. Tell me who uses each one, and about whom, before you decide which you would want in your own reference.",
-        ask: "Which of these two would you rather have written about you, and what would the other one imply?",
-        ifStuck:
-          "Take one pair only. 'Diligent' and 'industrious' both mean hard-working. Which one would you put in a reference letter, and which in a warning?",
+        say: "Your colleague can hear a yes in three different ways. Work out what each version tells them about the time limit, the evidence, or your attitude.",
+        ask: "Which of the four expressions suggests you'd accept a plan despite reservations?",
+        ifStuck: "Compare “I can live with it” with “I'm in favour.” Read both as replies to your second-choice proposal.",
         explain: [
-          "A word keeps company. Learn the company and you learn the meaning the dictionary will not give you.",
-          "Diligent is what you write about someone you are describing from a distance. Industrious is a slightly old-fashioned word that now sounds like a report.",
-          "So the test is not 'is this word correct'. It is 'who would say this, and about whom, and would they say it to your face'.",
+          "“On balance” signals that you've weighed competing considerations before reaching a view.",
+          "“For now” limits how long the position holds and tells the listener little about how you feel about it.",
+          "“I can live with it” makes a plan sound tolerable and may land as reluctant acceptance.",
         ],
         practice: {
-          instruction: "One word each, out loud. Just pick, then say who would say it.",
+          instruction: "Choose from “on balance,” “for now,” “as it stands,” and “I can live with it.” Capitalize a phrase when it starts a sentence.",
+          example: {
+            item: "Refer to the current wording of a proposal before any amendments.",
+            answer: "as it stands",
+            why: "The phrase singles out the version currently on the table.",
+          },
           items: [
-            "A colleague's work is good. Say it so it sounds like praise.",
-            "Same work. Say it so it sounds like a formal record.",
-            "Same work. Say it so it sounds like you are withholding something.",
+            "Signal that your judgment comes after weighing the arguments.",
+            "Limit an agreement to the present period.",
+            "Say in conversation that a plan is tolerable despite your reservations.",
           ],
           answers: [
-            "Strong, reliable, did a good job.",
-            "Diligent, conscientious, performed to the required standard.",
-            "Adequate, competent, or praise only the effort, which is the quiet version of a verdict.",
+            "on balance",
+            "for now",
+            "I can live with it",
           ],
         },
       },
     },
     {
-      name: "Collocation: fine and never said",
+      name: "Dialogue",
       minutes: 3,
-      teacher:
-        "Show the make and do contrast, then two pairs from the list. Ask the student to say each sentence out loud and report where the ear complains rather than quoting a rule.",
-      student:
-        "Corrects the collocations and explains the restriction in their own words.",
+      objective: "Identify the expressions that narrow an endorsement and keep a stronger judgment open.",
+      studentTask: "Read the dialogue aloud twice, once per speaker, then copy the exact expression that performs each requested job.",
       script: {
-        say: "These sentences are grammatically fine and nobody would ever say them. Read each one out loud and tell me where your ear complains — not the rule, the complaint.",
-        ask: "What is the word that wants to be next to this one instead?",
-        ifStuck:
-          "Do the first one only: 'make a decision' but 'do a mistake'. Say both out loud and tell me which one your mouth already knows.",
+        say: "Read Dev while I read Ruth. Notice where Dev's own attitude comes through and what Ruth would put on the public record.",
+        ask: "What does “as a pilot” let Ruth endorse?",
+        ifStuck: "Read Ruth's second turn up to “back it,” then read it again with “as a pilot” and point to the words that limit the approval.",
         explain: [
-          "Collocation is the rule no grammar book states: certain words are allowed next to certain others and the rest are technically fine and never said.",
-          "You can make a decision and do a mistake, and the second one will be corrected by someone who cannot tell you why. The reason is usage, not logic.",
-          "The practical test is hear it once. If you have never heard the pair, assume it is wrong and use the word you have heard instead.",
+          "Ruth's “as a pilot” narrows what she is prepared to back to one version of the plan.",
+          "Dev's “I wouldn't go so far as to” declines a stronger judgment while leaving room for the limited approval he has just given.",
+          "Ruth puts the dates and review point in the minutes because a public record needs to survive outside the room.",
         ],
         practice: {
-          instruction:
-            "Read each line out loud, then say the version a native speaker would use. Three items.",
+          instruction: "Copy the phrase from the dialogue for each job, keeping the wording exact.",
+          example: {
+            item: "Ruth's phrase for misleading an audience, starting with “give”",
+            answer: "give the wrong impression",
+            why: "Ruth uses it to flag that a short approval could imply a broader commitment.",
+          },
           items: [
-            "I want to do a decision today.",
-            "He did a lot of progress this month.",
-            "The pilot was a qualified success, which is what people say when they mean it failed.",
+            "Ruth's two-word marker that she has weighed the evidence",
+            "Ruth's three-word qualifier that limits the scope of her support",
+            "Dev's rejection of the stronger description, from “I wouldn't” through “success”",
           ],
           answers: [
-            "I want to make a decision today.",
-            "He made a lot of progress this month.",
-            "Correct as it stands — qualified success is the fixed phrase, and the sentence is already doing the ironic work.",
+            "On balance",
+            "as a pilot",
+            "I wouldn't go so far as to call it a success",
           ],
         },
       },
     },
     {
-      name: "Irony: the grammar that accuses",
+      name: "Core language",
       minutes: 6,
-      teacher:
-        "Take one neutral sentence about a failure and mark it three ways: understatement, inversion after a negative adverbial, and noun-phrase fronting. Ask which one sounds sarcastic and why the grammar alone does not decide. Then model the same line flat and wide so pitch, not wording, does the accusing.",
-      student:
-        "Reproduces the versions, identifies the ironic one, then repeats the line twice with different pitch ranges.",
+      objective: "Distinguish scoped endorsement, reluctant acceptance, and withholding a verdict.",
+      studentTask: "Read the language rule and examples, then label each line LIMITED SUPPORT, RELUCTANT ACCEPTANCE, or WITHHELD VERDICT.",
       script: {
-        say: "One neutral sentence about a failure, and I'll mark it three ways. Same facts every time. Listen for the one where the grammar does the accusing and the words stay innocent.",
-        ask: "Which of the three can only be read ironically, whatever tone I use?",
-        ifStuck:
-          "Read the third one again, the one that starts with the noun phrase. Say it in a completely flat voice and tell me if the sarcasm survives.",
+        say: "Imagine someone quotes just one line from your reply. Let's make sure the part they quote still carries the right commitment.",
+        ask: "In “I can back it as a pilot,” what stops “I can back it” from sounding like blanket approval?",
+        ifStuck: "Cover “as a pilot.” Compare what you would be comfortable putting to a vote with and without those words.",
         explain: [
-          "Irony is not a tone of voice laid on top of a sentence. Certain structures make the accusation unavoidable, and the reader supplies the tone themselves.",
-          "Fronting the noun phrase puts the failure at the start, where the sentence has to live with it. Inversion after a negative adverbial does the same work a beat later, and it sounds like a person being careful.",
-          "Tone only carries irony when the words leave room for it. If the sentence is already a verdict, a flat voice reads as contempt and a warm voice reads as cruelty.",
+          "Put the limit next to the endorsement so even a short quotation carries the same scope.",
+          "“I can live with it” puts your tolerance on display, which can sound more grudging in a circulated record than it did in the room.",
+          "“I wouldn't go so far as to call it a success” sets an upper limit on the judgment while leaving the case for another trial open.",
         ],
         practice: {
-          instruction: "Three lines, out loud. First read it, then say it flat, then say it wide.",
+          instruction: "Choose LIMITED SUPPORT, RELUCTANT ACCEPTANCE, or WITHHELD VERDICT for each line.",
+          example: {
+            item: "I'm prepared to back two more dates as a test.",
+            answer: "LIMITED SUPPORT",
+            why: "The speaker endorses named dates for a defined purpose.",
+          },
           items: [
-            "It was a qualified success.",
-            "Rarely have I read a report so thorough.",
-            "The timing could have been better.",
+            "It's hardly ideal, but I can live with it.",
+            "I'd sign off on two further dates, subject to a review.",
+            "I wouldn't go so far as to say the trial has worked.",
           ],
           answers: [
-            "Flat keeps the verdict and the exit; wide turns it into encouragement, which is a different sentence.",
-            "Inverted, so the sentence is already ironic before the voice arrives. A wide range makes it plainly sarcastic.",
-            "Understatement: flat is damning, wide is forgiving. The student should hear that the words did not change.",
+            "RELUCTANT ACCEPTANCE",
+            "LIMITED SUPPORT",
+            "WITHHELD VERDICT",
           ],
         },
       },
     },
     {
-      name: "Production: the verdict you actually send",
+      name: "Production",
       minutes: 4,
-      teacher:
-        "Stay silent while it runs. Note the two places where the student reaches for the safer word, since those are the level's real gaps.",
-      student:
-        "Delivers two versions of the same judgement and defends both choices.",
+      objective: "Move the same pilot decision between a candid exchange and a public record.",
+      studentTask: "Fill the gaps with “as a pilot,” “two further Fridays,” and “after the second,” using each once, then write both versions in Production and compare what each one authorizes.",
       script: {
-        say: "Last part, and it's yours. Give me a real judgement you have had to deliver, a review or a verdict on someone's work, twice: once safe, once with the edge on it. I won't interrupt either one.",
-        ask: "Which version would you actually send, and what are you paying for it?",
-        ifStuck:
-          "Just one line to start: say the good news and the bad news in the same sentence, and let me hear which half you softened.",
+        say: "Tell me privately what you're prepared to support. Now imagine the minutes go on the museum website and record the same decision for people who weren't in the room.",
+        ask: "Which wording in your minutes prevents a reader from assuming late Fridays will now be permanent?",
+        ifStuck: "Put “two further Fridays” and “review attendance after the second” in the record first. Then give me a candid line using “I can back.”",
         explain: [
-          "You have twenty minutes of vocabulary behind you, so use three of those phrases rather than inventing new ones. The point is control, not range.",
-          "The safe version is not the failure here. Sending the safe version when you meant the other one is the failure.",
-          "The last question is the real test at this level: every choice about how to phrase a judgement has a price, and a C2 speaker knows what they are paying.",
+          "In the private exchange, you can explain what tipped the balance and use your own voice.",
+          "In the minutes, name the approved action and the review point so a reader can identify exactly what changed.",
         ],
         practice: {
-          instruction:
-            "One judgement, said twice, then two questions answered in a sentence each.",
+          instruction: "Use “as a pilot,” “two further Fridays,” and “after the second” once each, keeping the sentence frames unchanged.",
+          example: {
+            item: "Review timing. The board will revisit the proposal ___ the summer. Use “before,” “during,” or “after” for a review once summer ends.",
+            answer: "after",
+            why: "“After” puts the review outside the period the board is assessing.",
+          },
           items: [
-            "Say a verdict on someone's work twice: once kind, once exact.",
-            "Which one would you send, and what does the other one cost you?",
-            "Which phrase from today did you use, and did it keep its tone?",
+            "Scope. I can back it ___.",
+            "Dates. Late opening is approved for ___.",
+            "Review. Attendance will be reviewed ___.",
           ],
           answers: [
-            "Look for the same facts in both versions, with only the shading moving. If the facts change, it is a rewrite, not a register shift.",
-            "Either answer is fine if the cost is named: the kind version costs precision, the exact one costs the relationship.",
-            "Accept any of the nine phrases used accurately. A phrase used backwards is the feedback for this stage.",
+            "as a pilot",
+            "two further Fridays",
+            "after the second",
           ],
         },
       },
@@ -183,214 +186,211 @@ export const C2_LESSON: TrialLesson = {
   ],
   vocab: [
     {
-      en: "a wry smile",
-      translation: "ироничная усмешка",
-      example: "She answered with a wry smile, which told us she had heard the joke before.",
+      en: "on balance",
+      translation: "взвесив все доводы",
+      example: "I'd support the change, on balance.",
     },
     {
-      en: "faintly damning",
-      translation: "мягко говоря убийственно",
-      example:
-        "The report's conclusion is faintly damning: it praises his diligence and nothing else.",
+      en: "for now",
+      translation: "пока, на данный момент",
+      example: "We'll keep the smaller room for now.",
     },
     {
-      en: "a backhanded compliment",
-      translation: "сомнительный комплимент",
-      example:
-        "Saying the draft was surprisingly clean was a backhanded compliment and he knew it.",
+      en: "as it stands",
+      translation: "в нынешнем виде",
+      example: "I can't endorse the proposal as it stands.",
     },
     {
-      en: "damn with faint praise",
-      translation: "хвалить с оговоркой",
-      example:
-        "To damn with faint praise is the surest way to end a career without ever saying so.",
+      en: "falls short of",
+      translation: "не дотягивает до",
+      example: "The result falls short of the attendance target.",
     },
     {
-      en: "the irony is not lost on me",
-      translation: "иронию я оценил",
-      example:
-        "I spent the morning warning people about exactly this, so the irony is not lost on me.",
+      en: "there's a case for",
+      translation: "есть основания для",
+      example: "Even so, there's a case for trying again in spring.",
     },
     {
-      en: "a studied indifference",
-      translation: "нарочитое безразличие",
-      example:
-        "He answered every question, and a studied indifference to the results convinced nobody.",
+      en: "I wouldn't go so far as to",
+      translation: "я бы не стал… (это был бы слишком сильный вывод)",
+      example: "Given the mixed results, I wouldn't go so far as to recommend a permanent change.",
     },
     {
-      en: "a token gesture",
-      translation: "жест для вида",
-      example: "Free coffee in the break room is a token gesture next to a pay freeze.",
+      en: "give the wrong impression",
+      translation: "создать неверное впечатление",
+      example: "The headline could give the wrong impression.",
     },
     {
-      en: "a qualified success",
-      translation: "успех с оговорками",
-      example:
-        "The pilot was a qualified success, which is what people say when they mean it failed.",
+      en: "I can live with it",
+      translation: "я готов с этим смириться",
+      example: "It's my second choice, but I can live with it.",
     },
     {
-      en: "with a straight face",
-      translation: "с невозмутимым видом",
-      example:
-        "He said the deadline had always been realistic, and he said it with a straight face.",
+      en: "sign off on",
+      translation: "официально одобрить",
+      example: "The board can sign off on a short extension.",
     },
   ],
   dialogue: {
-    setting:
-      "Two reviewers comparing notes on the same book, one of whom wrote the jacket copy",
+    setting: "Ruth and Dev are checking the museum board minutes after a vote on late opening.",
     lines: [
       {
-        speaker: "Iris",
-        text: "The publisher loved your cover line. They said it was restrained, which I think they meant kindly.",
+        speaker: "Dev",
+        text: "The proposal as it stands is to open late on two further Fridays and review the turnout.",
       },
       {
-        speaker: "Pavel",
-        text: "Restrained is a backhanded compliment in this trade. It usually means the writer has stopped trying.",
+        speaker: "Ruth",
+        text: "The average still falls short of our target, but there’s enough variation to look again.",
       },
       {
-        speaker: "Iris",
-        text: "Then look at the review we are fighting. It calls the book a qualified success, and the reviewer is a friend.",
+        speaker: "Dev",
+        text: "Given the swing between the two nights, there's a case for another pair of dates.",
       },
       {
-        speaker: "Pavel",
-        text: "A friend who damns with faint praise, which is worse than an enemy who simply says it is dull.",
+        speaker: "Ruth",
+        text: "On balance, I can back it as a pilot.",
       },
       {
-        speaker: "Iris",
-        text: "The irony is not lost on me. We spent two weeks begging for that review.",
+        speaker: "Dev",
+        text: "It's two more shifts for my team, but I can live with it. I wouldn't go so far as to call it a success.",
       },
       {
-        speaker: "Pavel",
-        text: "And they gave you the sentence you asked for, with a wry smile you could hear through the paper.",
+        speaker: "Ruth",
+        text: "Agreed. Saying the board backed late opening could give the wrong impression.",
       },
       {
-        speaker: "Iris",
-        text: "It is a studied indifference: they read all of it and were careful to sound unmoved.",
+        speaker: "Dev",
+        text: "Right. We can sign off on two more Fridays for now.",
       },
       {
-        speaker: "Pavel",
-        text: "Then quote myself and be done. My line was faintly damning too, and I wrote it with a straight face.",
+        speaker: "Ruth",
+        text: "I'll record the two Fridays and a review after the second.",
       },
     ],
   },
   grammar: {
-    name: "Connotation and collocation: the swap that is correct and wrong",
-    rule: "At C2 there is no new grammar, so precision moves to the edges of the word: what it implied the last hundred times it was used, and which neighbours it will tolerate. Both options in a pair can pass a grammar check; only one says what you meant.",
+    name: "Scope and register in a qualified endorsement",
+    rule: "Put the limit next to the approval, reserve any stronger verdict explicitly when it matters, and choose wording the intended audience can interpret without hearing your tone.",
     examples: [
       {
-        correct: "The review was faintly damning, and every reader understood the verdict.",
-        wrong: "The review was faintly critical, and every reader understood the verdict.",
-        note: "Critical is neutral and admits doubt; damning is a verdict, so the understatement only works with the stronger word.",
+        correct: "On balance, I can back it as a pilot.",
+        note: "“On balance” signals a considered decision, and “as a pilot” identifies exactly what Ruth supports.",
       },
       {
-        correct: "His indifference to the result was studied, not careless.",
-        note: "Studied marks the indifference as performed, which is the accusation the sentence needs.",
-      },
-      {
-        correct: "She paid him a backhanded compliment and he accepted it as one.",
-        note: "The noun phrase itself carries the two-way reading, so no adverb has to explain the tone.",
+        correct: "I wouldn't go so far as to call it a success.",
+        note: "Dev declines the verdict “success” while leaving room to authorize another test.",
       },
     ],
   },
   pronunciation: {
-    name: "Prosody for irony: narrow pitch, wide pitch",
-    guidance:
-      "Irony lives in prosody before it lives in vocabulary. A narrow, flat pitch range on a positive word signals that the speaker does not mean it, while a wide range on the same word says they do. Russian-L1 speakers often carry the fall too sharply to the bottom, which makes every understatement sound like a threat.",
+    guidance: "Read the same wording with each main beat. Listen for whether the strongest signal is agreement, attitude, or the boundary on the decision.",
     contrasts: [
       {
-        target: "It was a qualified success. (flat fall)",
-        contrast: "It was a qualified success. (final rise)",
-        note: "The flat fall reads as a verdict; lifting the final rise leaves the door open and sounds sincere.",
+        target: "I can BACK it as a pilot",
+        contrast: "I can back it as a PILOT",
+        note: "The first places the weight on your support, and the second places it on the limit.",
       },
       {
-        target: "Restrained. Very restrained.",
-        contrast: "Restrained. VÉRY restrained.",
-        note: "Flat and level is sarcasm; a wide stressed very is plain emphasis.",
+        target: "I can LIVE with it",
+        contrast: "I can live with IT",
+        note: "Give “live” the beat when you mean tolerable, or stress “it” when picking this option out of two.",
       },
       {
-        target: "The irony is not lost on me.",
-        contrast: "The irony is not lost on ME.",
-        note: "Neutral pitch claims the irony; a heavy final stress means the speaker believes the other person missed it.",
+        target: "for NOW",
+        contrast: "for now",
+        note: "A strong beat on “now” puts the temporary nature of the arrangement into focus.",
       },
     ],
   },
   exercises: [
     {
-      kind: "choice",
-      prompt:
-        "The reviewer disliked the novel and wanted to say so without being quotable. Which version does that?",
-      options: [
-        "The novel is a failure of nerve.",
-        "The novel is a qualified success.",
-        "The novel is a mess from start to finish.",
-        "The novel is the worst book I have read this year.",
-      ],
-      answer: 1,
+      kind: "gap",
+      prompt: "Complete the reply with “on balance,” “for now,” or “as it stands.” Use the phrase that limits how long the arrangement applies. “We'll keep the current rota ___ and set a new one once we have the figures.”",
+      example: {
+        item: "Complete with “on balance,” “for now,” or “as it stands” to identify the current version. “The draft ___ leaves out the review date.”",
+        answer: "as it stands",
+        why: "The phrase identifies the present version of the draft, which can still be amended.",
+      },
+      hint: "The clause after the gap says when the arrangement will change.",
+      answer: "for now",
     },
     {
-      kind: "transform",
-      prompt:
-        "Make this a compliment, keeping the same facts: His interest in the numbers is studied.",
-      answer: "His interest in the numbers is meticulous.",
+      kind: "choice",
+      prompt: "The board approved exactly two more late Fridays, with a review of attendance after the second. Choose the public minute that records the decision in full and implies neither reluctance nor a longer commitment.",
+      example: {
+        item: "The board approved one Sunday as a trial. Choose “The board approved Sunday opening” or “The board approved one Sunday opening on a trial basis.”",
+        answer: "The board approved one Sunday opening on a trial basis.",
+        why: "A reader can see both the extent of the approval and its experimental purpose.",
+      },
+      hint: "Check the number of dates, what was authorized, and when the team will review it.",
+      options: [
+        "The board approved late Friday opening and will monitor attendance.",
+        "The board reluctantly agreed to two further late Fridays and will review attendance after the second.",
+        "The board agreed to consider two further late Fridays after reviewing attendance.",
+        "The board approved two further late Fridays and will review attendance after the second.",
+      ],
+      answer: 3,
     },
     {
       kind: "match",
-      prompt: "Match each phrase to the judgement it hides.",
+      prompt: "Match each reply to the implication most directly signalled by its wording. Replies in order are “I can live with it,” “I can back it as a pilot,” “I wouldn't go so far as to call it a success,” and “There's a case for trying again.” The labels are “support confined to a test,” “grounds for considering a repeat,” “reluctant tolerance,” and “a stronger verdict explicitly withheld.”",
+      example: {
+        item: "We can keep it for now.",
+        answer: "temporary acceptance",
+        why: "“For now” gives the acceptance a time limit.",
+      },
+      hint: "Look for the cue that restricts the approval, the cue that limits the verdict, and the cue that reveals attitude.",
       pairs: [
-        ["a token gesture", "this costs them nothing"],
-        ["a qualified success", "it did not work and nobody will say so"],
-        ["a studied indifference", "the calm is a performance"],
-        ["a backhanded compliment", "it praises and wounds at once"],
+        ["I can live with it", "reluctant tolerance"],
+        ["I can back it as a pilot", "support confined to a test"],
+        ["I wouldn't go so far as to call it a success", "a stronger verdict explicitly withheld"],
+        ["There's a case for trying again", "grounds for considering a repeat"],
       ],
     },
     {
-      kind: "choice",
-      prompt:
-        "A colleague says 'I am glad someone enjoyed the presentation.' What is she doing?",
-      options: [
-        "Complimenting the presenter sincerely.",
-        "Reporting what the audience said.",
-        "Implying that she did not enjoy it.",
-        "Apologising for having missed it.",
-      ],
-      answer: 2,
+      kind: "transform",
+      prompt: "Turn the private comment “I can live with one Sunday opening if we check how many people come” into a neutral minute. Use the frame “The board approved ___, subject to ___.” Fill the gaps with two of these exact phrases in the appropriate order: “one Sunday opening,” “regular Sunday opening,” “a review of visitor numbers,” “a successful outcome.”",
+      example: {
+        item: "“I can live with one extra workshop if we review the cost.” Use “The board approved ___, subject to ___” with “one extra workshop” and “a cost review.”",
+        answer: "The board approved one extra workshop, subject to a cost review.",
+        why: "The minute preserves the scope and the condition while leaving the speaker's personal attitude out of the decision.",
+      },
+      hint: "Find the single authorized event and the check that the board requires.",
+      answer: "The board approved one Sunday opening, subject to a review of visitor numbers.",
     },
   ],
   production: {
-    instruction:
-      "Give me two verdicts on the same thing, a film, a manager, or a policy you have lived with, one where you are being kind and one where you are being exact. Then tell me which one you would say to their face and why.",
-    writtenInstruction:
-      "Write two verdicts on the same thing, a film, a manager, or a policy you have lived with, one where you are being kind and one where you are being exact. Then name the one you would say to their face, and why.",
+    instruction: "Back two further late Fridays as a pilot after mixed attendance. Give me the candid version first, then say what should go in the public minutes. The review comes after the second Friday.",
+    writtenInstruction: "Write a private reply to a colleague and a minute for the public record of the same decision. Attendance has varied between Fridays. The decision covers two more late Fridays, with a review of attendance after the second.",
     requirements: [
-      "Use three phrases from the list, and keep their tone intact rather than softening them.",
-      "Mark your pitch range on at least one line: say it twice, once flat and once wide, and tell me which you mean.",
-      "No new grammar. Keep the structures plain and let the vocabulary carry the judgement.",
+      "Make your private endorsement sound considered and limit it to the pilot.",
+      "Record the number of openings and the review point in neutral language for the public.",
+      "Avoid implying that regular late opening has been approved or that the trial has succeeded.",
     ],
-    model:
-      "The policy was a qualified success, which is what people say when they mean it cost more than it returned. Read plainly, it sounds like a verdict; said warmly, it sounds like a man being generous with someone else's money. I would send the exact one to the committee and the kind one to the people who have to run it, and I would know exactly which of the two I was buying.",
+    model: "To a colleague — On balance, I can back two more Fridays as a pilot. The turnout has been all over the place, and another two evenings would give us a better basis for a decision. I'd hold off on calling it a success. Public minutes — The board approved two further late Friday openings. Attendance will be reviewed after the second before the board considers a regular late opening.",
   },
   wrapUp: {
-    achieved:
-      "The student can name the judgement a near-synonym makes, hear where a collocation is barred, and use pitch rather than volume to carry irony.",
-    nextStep:
-      "Write three verdicts on the same thing, one per register, and mark which word is doing the judging in each.",
+    achieved: "You can sound candid in private and precise in public while preserving the same decision.",
+    nextStep: "Practise this shift with a case where you accept one condition and explicitly reserve judgment on another.",
     watchFor: [
-      "Reaching for the neutral word under pressure, which erases the judgement instead of delivering it.",
-      "Collocations that are grammatically legal and idiomatically absent, missed because the student reasons from meaning.",
-      "Carrying the pitch fall too hard to the bottom, which turns understatement into hostility.",
+      "Keep the limit in the same clause as the endorsement when a line might be quoted alone.",
+      "Replace any private signal of reluctance with the decision itself when drafting a neutral record.",
+      "Check that the number of dates and the review point survive the register change.",
+    ],
+    selfCheck: [
+      "Can you underline the words that limit both of your versions to the same pilot?",
+      "Can you find the review point in your public minute without needing to read the private reply?",
+      "Can you explain which could sound reluctant, “I can live with it” or “I can back it as a pilot,” and check Stage 2 for the reason?",
     ],
   },
   playbook: {
-    opening:
-      "Thanks for making the time. We've got twenty minutes, and I'm going to teach rather than interview you, so you'll be doing most of the talking. This is a level where being understood stops being the problem and being understood exactly becomes it. If I go too fast, interrupt me in English or Russian.",
-    closing:
-      "Here's where that puts you: you can already hear that two correct words are not the same word, which is the whole of C2 vocabulary work. What is still costing you is the neutral word arriving first under pressure. I'll send the worksheet tonight, and a full lesson is forty minutes, so there is twice the practice in it and a second production task.",
-    correction:
-      "Correct in one wave at the end of a stage, and only where the wording changed the meaning: a near-synonym that delivered the wrong judgement, a collocation nobody says, and pitch that turned a verdict into a compliment. Leave grammar alone unless it obscures the judgement, and never correct during the final two versions.",
+    opening: "In twenty minutes, you'll give a qualified yes that sounds human to a colleague and survives being quoted in the board minutes.",
+    closing: "You gave the same decision two voices. Keep the scope beside the approval, because that clause may be the only part someone quotes. Next, you'll practise the same move when your support depends on a condition.",
+    correction: "I'll stop a drill if the wording broadens the decision or changes the speaker's stance. After your two versions, I'll quote the line a reader is most likely to lift and let you repair it if the limit disappears. I'll leave alternative wording alone when it preserves the decision and fits the audience.",
     onScreen: [
-      "This playbook, on the stage the student is on.",
-      "The vocabulary table, so the phrases are visible while they speak.",
-      "A blank side panel for the four pairs, sorted by the student.",
+      "Lesson objective",
+      "Two further Fridays and a review after the second",
+      "The audience labels “private reply” and “public minutes”",
     ],
   },
 };

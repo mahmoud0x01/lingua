@@ -1,367 +1,389 @@
-/**
- * A2 trial lesson: "How Did It Go?".
- *
- * The single highest-yield A2 contrast is past simple vs present perfect, so it
- * owns the lesson. The interference being fixed silently: present perfect
- * avoidance (Russian past covers both English forms) and countability
- * (advices, informations, furnitures), which rides along inside the grammar
- * stage as one example rather than taking minutes of its own.
- *
- * Twenty minutes, five stages: warm-up, vocabulary, dialogue, grammar,
- * production. Everything here is cut to fit that clock.
- */
-
+// A2 trial lesson: "Have You Ever Tried Pottery?"
+//
+// Twenty minutes, five stages: warm-up, vocabulary, dialogue, core language,
+// production. The learner-facing layer (objective, studentTask, worked
+// examples, selfCheck) prints in the student lesson PDF; the script layer
+// prints only in the tutor script.
 import type { TrialLesson } from "../types";
 
 export const A2_LESSON: TrialLesson = {
   level: "A2",
-  title: "How Did It Go? Telling Someone About Your Weekend",
-  promise:
-    "By the end you can tell a colleague what you did at the weekend and where you have been, and keep the conversation going with two follow-up questions.",
+  title: "Have You Ever Tried Pottery?",
+  objective: "You can ask if someone has tried an activity and follow up about when it happened.",
+  promise: "You can turn a yes-or-no question about a hobby into a short conversation.",
   durationMin: 20,
-  focus:
-    "A2 is the level where you can already survive, so the work is choosing between the finished past and the past that still matters now, and doing it fast enough to stay in the conversation.",
+  focus: "You move from the present perfect for experience to the past simple for a finished occasion.",
   stages: [
     {
-      name: "Warm-up: your weekend in two sentences",
+      name: "Warm-up",
       minutes: 3,
-      teacher:
-        "Ask two real questions: what did you do at the weekend, and have you been anywhere nice this year. Note which tense they reach for first and say nothing yet.",
-      student:
-        "Answers both questions in two or three sentences without help.",
+      objective: "Spot the difference between any time up to now and a finished time.",
+      studentTask: "Write ANY TIME or FINISHED TIME beside each bold phrase, then read the cue aloud.",
       script: {
-        say: "Let us start easy. Tell me two things about your weekend, and then one place you visited this year. No paper, just talk.",
-        ask: "Which of those two answers felt harder to say out loud?",
-        ifStuck: "Just one word is fine. Saturday, or Sunday? We build the sentence after.",
+        say: "Imagine someone has invited you to a pottery class. First, let's find out whether you've done anything like it before.",
+        ask: "Does “last Saturday” give a finished time or mean any time up to now?",
+        ifStuck: "Picture a calendar. Put your finger on last Saturday, then move your hand across all the days up to today.",
         explain: [
-          "A good weekend answer has three parts: what you did, where you went, and who was with you.",
-          "For the weekend, use the past simple, because Saturday and Sunday are finished: I went, I stayed, I saw.",
-          "For a place this year, you can also say I have been, because this year is still open.",
-          "Add one word about how it felt: good, busy, tiring, or much better than last time.",
+          "With “ever,” you can ask about any time in someone's life up to now.",
+          "A phrase like “last Saturday” takes you to one finished time on the calendar.",
         ],
         practice: {
-          instruction: "Your turn. Finish each sentence out loud about your own weekend.",
+          instruction: "Label the bold cue ANY TIME or FINISHED TIME.",
+          example: {
+            item: "I went **yesterday**.",
+            answer: "FINISHED TIME",
+            why: "Yesterday is a day that has already ended.",
+          },
           items: [
-            "On Saturday I ...",
-            "The weather was ...",
-            "This year I have been ...",
-            "It was ...",
+            "Have you **ever** done it?",
+            "I went **last Saturday**.",
+            "She tried it **two weeks ago**.",
           ],
           answers: [
-            "On Saturday I went to a cafe with my sister.",
-            "The weather was cold and windy.",
-            "This year I have been to Turkey.",
-            "It was much better than last year.",
+            "ANY TIME",
+            "FINISHED TIME",
+            "FINISHED TIME",
           ],
         },
       },
     },
     {
-      name: "Vocabulary: the phrases that keep it going",
+      name: "Vocabulary",
       minutes: 4,
-      teacher:
-        "Take the nine phrases in three groups of three: questions first, then time and length, then reactions. Say each one, have them say it back, then ask for one true sentence about their own month.",
-      student:
-        "Repeats each phrase, then produces one true sentence with it about their own life.",
+      objective: "Use chunks that help you decide whether to try a hobby.",
+      studentTask: "Read the vocabulary and its glosses, then choose from “on your own,” “with a friend,” “give it a go,” and “sign up for a class” for each cue and say your choice aloud.",
       script: {
-        say: "I have some short phrases for you. I will say one, you say it back, then you use it about your own month. Last month I moved house, so I say I have just moved.",
-        ask: "Can you make one sentence with last year about something you really did?",
-        ifStuck: "Say it after me first. Last year I went to the sea. Your turn.",
+        say: "These phrases will help you find out what the class was like before you decide to go.",
+        ask: "If you “give it a go,” do you try the activity or book a place in a class?",
+        ifStuck: "Imagine sitting at the pottery wheel and trying to make something. Say “give it a go” for that action.",
         explain: [
-          "How did it go is the natural question after an event, so answer with a reaction first: it was great, or it was hard.",
-          "Use last year and last month with the past simple, because that time is finished: last year I went to the sea.",
-          "Use I have just with something that happened a short time ago, when the news is still warm: I have just moved.",
-          "It took plus a time tells how long something lasted, and in the end marks how it finished.",
+          "“Give it a go” is an informal way to say you'll try something.",
+          "When you “sign up for a class,” you put your name down to join it.",
+          "If you go “on your own,” you go without a friend or anyone else with you.",
         ],
         practice: {
-          instruction: "Your turn. I say the phrase, you use it in a true sentence about your month.",
+          instruction: "Pick one phrase from “on your own,” “with a friend,” “give it a go,” and “sign up for a class” for each cue.",
+          example: {
+            item: "You go alone.",
+            answer: "on your own",
+            why: "This phrase tells you that nobody goes with you.",
+          },
           items: [
-            "Use last year.",
-            "Use I have just.",
-            "Use it took.",
-            "Use in the end.",
+            "You go together with someone you know well.",
+            "You try the activity to see if you like it.",
+            "You put your name on the list to join a class.",
           ],
           answers: [
-            "Last year I went to the sea with my family.",
-            "I have just started a new job.",
-            "It took two hours to get home.",
-            "In the end we stayed at home.",
+            "with a friend",
+            "give it a go",
+            "sign up for a class",
           ],
         },
       },
     },
     {
-      name: "Dialogue: Tuesday in the canteen",
+      name: "Dialogue",
       minutes: 3,
-      teacher:
-        "Read the canteen dialogue in two parts, then swap. Ask three comprehension questions: how long the journey took, whether they had been there before, and how the food turned out.",
-      student:
-        "Reads their part, answers the questions in full sentences, and marks every past simple and present perfect in the text.",
+      objective: "Find the line where the conversation moves from experience to one particular visit.",
+      studentTask: "Read the dialogue aloud twice, once per speaker, then copy the exact detail that answers each cue.",
       script: {
-        say: "Now a real conversation. Mira meets you in the canteen on Tuesday and she has not seen you since Friday. You read your part, I read hers, and we swap after.",
-        ask: "In Mira's part, which question is about the finished weekend and which one is about your whole life?",
-        ifStuck: "Read only the first four lines. I will read Mira for you.",
+        say: "You read Eva. Listen for the moment when Max takes the story to a day on the calendar.",
+        ask: "What words in Max's first reply tell you exactly when he went?",
+        ifStuck: "Look at Max's reply just after “Yes, I have.” Find two words that name a day.",
         explain: [
-          "Mira asks how did it go, because the weekend is finished, and you answer in the past simple.",
-          "Then she asks have you been, because she means any time in your life, and no date is given.",
-          "Notice the answers: much better than driving and it was worth it both describe the weekend.",
-          "Before you answer a question, find the time word, because that word chooses your tense.",
+          "Eva starts with “Have you ever” because she first needs to know if Max has tried pottery at all.",
+          "Max says “Yes, I have” and moves into the past simple when he names the day.",
         ],
         practice: {
-          instruction: "Your turn. Answer each question in one full sentence.",
+          instruction: "Copy the exact phrase from Max's lines that gives each detail.",
+          example: {
+            item: "Who went with Max",
+            answer: "with a friend",
+            why: "Max says he went with a friend in his first reply.",
+          },
           items: [
-            "Where did you stay?",
-            "Have you been to that town before?",
-            "How long did it take?",
-            "Was the food good?",
+            "The day Max went",
+            "The type of class, including the article",
+            "How messy it was, including the word “messy”",
           ],
           answers: [
-            "I stayed in a small hotel by the river.",
-            "No, I have never been to this region before.",
-            "It took three hours by train.",
-            "In the end the fish was amazing.",
+            "last Saturday",
+            "a beginner class",
+            "a bit messy",
           ],
         },
       },
     },
     {
-      name: "Grammar: finished past or still open",
+      name: "Core language",
       minutes: 6,
-      teacher:
-        "Put two timelines on the board, one closed and one open. Write 'I went to Sochi last year' on the closed one and 'I have been to Sochi' on the open one. Elicit the rule, drill the signals, then fix three uncountables on the same board: advices, informations, furnitures.",
-      student:
-        "Sorts the lesson's sentences onto the two timelines, explains one choice, then corrects the three uncountable words.",
+      objective: "Form a question about experience and switch to the past simple for when it happened.",
+      studentTask: "Read the rule and examples, then complete each blank with the correct form of the verb in brackets.",
       script: {
-        say: "English has two past forms, and they do two different jobs. Look at the screen. One line is closed, one line is open. Last year I went to Sochi goes on the closed line, and I have been to Sochi goes on the open one.",
-        ask: "If you say last year, which line do you use?",
-        ifStuck: "Look at the word last year. The year is finished, so the line is closed. Try the answer again.",
+        say: "You can make the whole exchange with two steps. Ask if it has happened, then ask about the day it happened.",
+        ask: "Which verb form follows “did you” in “When did you go”?",
+        ifStuck: "Compare “I went” with “Did you go.” Point to “did” and say “go” after it.",
         explain: [
-          "The past simple names a finished time: last year, yesterday, in 2019, on Monday.",
-          "The present perfect does not name a time, so the time stays open: ever, never, just, since 2020.",
-          "So I went to Sochi last year is correct, and I have gone to Sochi last year is wrong.",
-          "One short test: if you can say exactly when it happened, use the past simple, never the present perfect. The same habit fixes words with no plural: advice, information, traffic and furniture never take an s, so it is two pieces of advice.",
+          "Build the first question with “Have you ever” and the third form of the verb, like “tried” or “made.”",
+          "Use the past simple for a finished occasion, as in “I went last Saturday.”",
+          "In the follow-up question, “did” already shows the past, so the next verb uses its base form.",
         ],
         practice: {
-          instruction: "Your turn. Say each sentence with the correct form, and fix the two plural traps.",
+          instruction: "Say the form of the verb in brackets that fits the blank.",
+          example: {
+            item: "Have you ever ___ a mug? (make)",
+            answer: "made",
+            why: "After “Have you ever,” you need the third form of “make.”",
+          },
           items: [
-            "I ___ to Rome last year. (go)",
-            "She ___ just moved. (have)",
-            "We ___ in this flat since 2019. (live)",
-            "Two ___ of advice. (piece)",
-            "There was a lot of ___. (traffic)",
+            "Have you ever ___ a pottery class? (try)",
+            "I ___ to one last Saturday. (go)",
+            "When did you ___ it? (try)",
           ],
-          answers: [
-            "I went to Rome last year.",
-            "She has just moved.",
-            "We have lived in this flat since 2019.",
-            "Two pieces of advice.",
-            "There was a lot of traffic.",
-          ],
+          answers: ["tried", "went", "try"],
         },
       },
     },
     {
-      name: "Production: your month, one minute",
+      name: "Production",
       minutes: 4,
-      teacher:
-        "Set the production task as a real conversation: the tutor is a colleague who has not seen them for a month. Do not correct mid-sentence, note three errors, and go through them at the end.",
-      student:
-        "Narrates a real recent event for one minute, adds two follow-up questions, then reviews the notes.",
+      objective: "Build a short exchange that moves from experience to a useful detail.",
+      studentTask: "Fill the three rehearsal blanks with the correct verb forms, then write both sides of the exchange in Production and read them aloud.",
       script: {
-        say: "Let us talk like colleagues. I have not seen you for a month, so tell me about one thing you did. A trip, a course, a move, anything real. I will listen and write notes, and we will look at them at the end.",
-        ask: "And what question would you ask me now to keep this going?",
-        ifStuck: "Start with this: last week I went to. Then tell me two things about that day.",
+        say: "You're deciding whether to try a pottery class. Ask me about it, then switch roles and use the last-Friday visit to answer.",
+        ask: "After “Yes, I have,” what question can you ask to find out the day?",
+        ifStuck: "Start the question with “When did you” and add “go.”",
         explain: [
-          "Tell the story in three moves: what you did, one detail, and how it went.",
-          "Keep the past simple for the story, and use the present perfect when you mean your whole life.",
-          "Finish with a question to the other person, so the conversation keeps moving.",
-          "Use how did it go or same here when you answer their news back.",
+          "Ask about the experience first so you know whether the person has a visit to talk about.",
+          "Once you hear a day, ask what happened and use the answer to decide if you want to try it too.",
         ],
         practice: {
-          instruction: "Your turn. Say one true sentence for each part of the story.",
+          instruction: "Complete each rehearsal line with the correct form of the verb in brackets.",
+          example: {
+            item: "What did you ___ there? (make)",
+            answer: "make",
+            why: "“Did” carries the past tense, so “make” stays in its base form.",
+          },
           items: [
-            "What you did.",
-            "One detail, like the journey or the weather.",
-            "How it went.",
-            "One question for me.",
+            "Have you ever ___ pottery? (try)",
+            "When did you ___? (go)",
+            "I ___ a mug last Friday. (make)",
           ],
-          answers: [
-            "Last week I went to a small town near the river.",
-            "It took two hours by train and it rained a lot.",
-            "In the end it was worth it.",
-            "Have you been there?",
-          ],
+          answers: ["tried", "go", "made"],
         },
       },
     },
   ],
   vocab: [
     {
-      en: "How did it go?",
-      translation: "Как всё прошло?",
-      example: "You had your interview today. How did it go?",
+      en: "try pottery",
+      translation: "попробовать заняться керамикой",
+      example: "I want to try pottery this year.",
     },
     {
-      en: "it was worth it",
-      translation: "это того стоило",
-      example: "The trip was expensive, but it was worth it.",
+      en: "give it a go",
+      translation: "попробовать",
+      example: "If the class looks fun, give it a go.",
     },
     {
-      en: "I have just moved",
-      translation: "я только что переехал",
-      example: "I have just moved to a new flat near the park.",
+      en: "last Saturday",
+      translation: "в прошлую субботу",
+      example: "We went to the market last Saturday.",
     },
     {
-      en: "Have you been to",
-      translation: "Вы бывали в",
-      example: "Have you been to Portugal before?",
+      en: "make a bowl",
+      translation: "сделать миску",
+      example: "I'd like to make a bowl for the kitchen.",
     },
     {
-      en: "last year",
-      translation: "в прошлом году",
-      example: "I went to Sochi last year.",
+      en: "a bit messy",
+      translation: "немного грязно",
+      example: "It gets a bit messy when you work with clay.",
     },
     {
-      en: "it took two hours",
-      translation: "это заняло два часа",
-      example: "We went by bus and it took two hours.",
+      en: "on your own",
+      translation: "в одиночку",
+      example: "You can go on your own if nobody is free.",
     },
     {
-      en: "in the end",
-      translation: "в конце концов",
-      example: "We waited an hour and in the end we walked home.",
+      en: "a beginner class",
+      translation: "занятие для начинающих",
+      example: "There's a beginner class on Friday.",
     },
     {
-      en: "much better than",
-      translation: "гораздо лучше, чем",
-      example: "The new cafe is much better than the old one.",
+      en: "sign up for a class",
+      translation: "записаться на занятие",
+      example: "You can sign up for a class online.",
     },
     {
-      en: "some advice",
-      translation: "совет",
-      example: "She gave me some advice about the journey.",
+      en: "with a friend",
+      translation: "с другом или подругой",
+      example: "I went to the studio with a friend.",
     },
   ],
   dialogue: {
-    setting: "Tuesday lunch, the staff canteen. Mira has not seen you since Friday.",
+    setting: "Eva and Max stop outside a pottery studio on their way to lunch.",
     lines: [
-      { speaker: "Mira", text: "You are back. How did it go?" },
-      { speaker: "You", text: "Really good, but it rained the whole weekend." },
-      { speaker: "Mira", text: "Where did you stay, and how long did it take to get there?" },
-      { speaker: "You", text: "Three hours by train. Much better than driving." },
-      { speaker: "Mira", text: "Have you been to that town before?" },
-      { speaker: "You", text: "No, I have never been to this region before." },
-      { speaker: "Mira", text: "And was the food good? I have just moved, so I need some advice about the town." },
-      { speaker: "You", text: "In the end the fish was amazing. It was worth it." },
+      {
+        speaker: "Eva",
+        text: "Have you ever tried pottery?",
+      },
+      {
+        speaker: "Max",
+        text: "Yes, I have. I went with a friend last Saturday.",
+      },
+      {
+        speaker: "Eva",
+        text: "I want to try pottery too. Was it a beginner class?",
+      },
+      {
+        speaker: "Max",
+        text: "Yes. The teacher showed us how to make a bowl.",
+      },
+      {
+        speaker: "Eva",
+        text: "What did you make?",
+      },
+      {
+        speaker: "Max",
+        text: "A small bowl for my keys. It was a bit messy, but I loved it.",
+      },
+      {
+        speaker: "Eva",
+        text: "I'd like to give it a go. Can you go on your own?",
+      },
+      {
+        speaker: "Max",
+        text: "Sure. You can sign up for a class right here.",
+      },
     ],
   },
   grammar: {
-    name: "Past simple and present perfect: two different jobs",
-    rule:
-      "Use the past simple for a finished time: last year, yesterday, in 2019. Use the present perfect when the time is open or not named: ever, never, just, since 2020. If you can say exactly when, use the past simple.",
+    name: "Present perfect for experience and past simple for a finished occasion",
+    rule: "Ask “Have you ever” plus the third verb form about an experience up to now, then use “did” plus the base form to ask about a finished occasion and the past form to say what happened.",
     examples: [
       {
-        correct: "I went to Sochi last year.",
-        wrong: "I have gone to Sochi last year.",
-        note: "Last year is finished, so the past simple is the only choice.",
+        correct: "Have you ever tried pottery?",
+        note: "Eva is asking whether Max has had the experience at any time up to now.",
       },
       {
-        correct: "I have never tried surfing.",
-        note: "No time is named and the experience is still open, so use have tried.",
+        correct: "I went with a friend last Saturday.",
+        wrong: "I've gone with a friend last Saturday.",
+        note: "“Last Saturday” puts this visit in a finished past time.",
       },
       {
-        correct: "She has just moved, so she is still unpacking.",
-        note: "Just means a moment ago and the result matters now.",
+        correct: "What did you make?",
+        note: "“Did” carries the past tense and “make” stays in its base form.",
       },
     ],
   },
   pronunciation: {
-    name: "th: the tongue between the teeth",
-    guidance:
-      "Russian has no th sounds, so think becomes sink and they becomes day. Put the tongue tip lightly between the teeth and blow. Keep the tongue there and add voice for the sound in this, they and brother.",
+    guidance: "Give the key detail a clear beat in each line. Say “last SATurday” with the strongest beat on the first syllable of “Saturday.”",
     contrasts: [
       {
-        target: "think",
-        contrast: "sink",
-        note: "Think needs the tongue between the teeth; sink is a kitchen sink or a boat going down.",
+        target: "tried",
+        contrast: "try",
+        note: "Keep the final /d/ in “tried,” even when you say the word quickly.",
       },
       {
-        target: "three",
-        contrast: "tree",
-        note: "Three is a number; tree is a plant. The tongue must show for three.",
+        target: "went",
+        contrast: "want",
+        note: "In “went,” use the vowel you hear in “ten.”",
       },
       {
-        target: "they",
-        contrast: "day",
-        note: "They starts with the voiced th; day starts with d and the tongue stays inside.",
+        target: "bowl",
+        contrast: "ball",
+        note: "In “bowl,” use the vowel you hear in “go.”",
       },
     ],
   },
   exercises: [
     {
       kind: "gap",
-      prompt: "I ___ my keys yesterday morning, so I was late. (lose)",
-      answer: "lost",
-      hint: "yesterday is a finished time",
+      prompt: "Fill the blank with the correct form of go. We ___ to a pottery class last Friday.",
+      example: {
+        item: "She ___ a mug yesterday. (make)",
+        answer: "made",
+        why: "“Yesterday” is finished, so you use the past simple.",
+      },
+      hint: "“Go” has an irregular past form.",
+      answer: "went",
     },
     {
       kind: "choice",
-      prompt: "We ___ in this flat since 2019.",
-      options: ["lived", "live", "have lived"],
+      prompt: "Choose the complete question that asks if Eva has tried painting at any time in her life up to now.",
+      example: {
+        item: "Which asks about any time up to now, “Have you ever tried skiing?” or “Did you try skiing on Friday?”",
+        answer: "Have you ever tried skiing?",
+        why: "“Ever” opens the question to any time up to now.",
+      },
+      hint: "Use the question with “ever” and the third form of the verb.",
+      options: [
+        "Did you try painting last week?",
+        "Have you ever try painting?",
+        "Have you ever tried painting?",
+      ],
       answer: 2,
     },
     {
-      kind: "transform",
-      prompt: "Make this into a question: You have been to London.",
-      answer: "Have you been to London?",
+      kind: "match",
+      prompt: "Match each cue to a reply. The cues are “Have you ever tried pottery?”, “When did you go?”, “What did you make?”, and “Who did you go with?”. The replies are “With a friend,” “A bowl,” “Yes, I have,” and “Last Saturday.”",
+      example: {
+        item: "How was it?",
+        answer: "A bit messy.",
+        why: "The reply describes what the class was like.",
+      },
+      hint: "Look for a person, a thing, a time, and a short yes reply.",
+      pairs: [
+        ["Have you ever tried pottery?", "Yes, I have."],
+        ["When did you go?", "Last Saturday."],
+        ["What did you make?", "A bowl."],
+        ["Who did you go with?", "With a friend."],
+      ],
     },
     {
-      kind: "match",
-      prompt: "Match each sentence to the word that completes it.",
-      pairs: [
-        ["It ___ two hours by train.", "took"],
-        ["I have ___ moved, so the flat is a mess.", "just"],
-        ["There was a lot of ___ on the road.", "traffic"],
-        ["She gave me some ___ about the journey.", "advice"],
-      ],
+      kind: "transform",
+      prompt: "Use “When did you” to ask for the time in “I made the bowl on Monday.” Keep “the bowl.”",
+      example: {
+        item: "I tried the class on Friday. Ask for the time using “When did you.”",
+        answer: "When did you try the class?",
+        why: "“Did” carries the past tense when you ask for the day, so “tried” becomes “try.”",
+      },
+      hint: "Change “made” to its base form.",
+      answer: "When did you make the bowl?",
     },
   ],
   production: {
-    instruction:
-      "Tell me about something you did in the last month. A trip, a move, a course, a family event. I have not seen you for four weeks, so tell it like a colleague would.",
-    writtenInstruction:
-      "Write a message to a colleague you have not seen for four weeks, about something you did in the last month: a trip, a move, a course or a family event.",
+    instruction: "At the studio door, find out whether I've tried pottery and ask when I went and what I made. Then swap roles and answer with the last-Friday visit and the mug.",
+    writtenInstruction: "Write both sides of a conversation at the studio door. One person asks about pottery, and the other went last Friday and made a mug. Read both parts aloud.",
     requirements: [
-      "At least two sentences with the past simple and one with the present perfect.",
-      "One comparison: much better than, cheaper than, or the best.",
-      "Ask them two follow-up questions at the end.",
+      "Open with a “Have you ever” question and answer it.",
+      "Include two past-simple follow-up questions about the visit.",
+      "Give the day and an object you made, then say whether you'd like to try the class.",
     ],
-    model:
-      "I have just moved to a new flat, so the month was busy. Last week I went to Kazan for three days. It took two hours by train, which is much better than driving. The hotel was cheap and it rained a lot, but in the end it was worth it. Have you been to Kazan? How did your month go?",
+    model: "**Eva** — Have you ever tried pottery? **Max** — Yes, I have. I took a beginner class near the market. **Eva** — When did you go? **Max** — I went last Friday with a friend from work. **Eva** — What did you make? **Max** — I made a small mug. It's a bit uneven at the top, but I use it for my pens. **Eva** — That sounds fun. I think I'll give it a go next week.",
   },
   wrapUp: {
-    achieved:
-      "The student can narrate a recent event in the past simple, switch to the present perfect for experience, and add a comparison without stopping.",
-    nextStep:
-      "Homework: the four worksheet items plus four written sentences about last month, read aloud once before the next call.",
+    achieved: "You can open with an experience question and use the past simple to find out what happened on one visit.",
+    nextStep: "Try the same exchange with a different activity and follow the answer with a question about who, where, or what.",
     watchFor: [
-      "Present perfect where a finished time is named: 'I have gone there last year'.",
-      "Counting uncountables: 'advices', 'informations', 'many traffic'.",
-      "Final devoicing on -ed and plurals: 'work' for 'worked', 'friend' for 'friends'.",
+      "Switch to the past simple when you give a finished time such as “last Friday.”",
+      "After “did,” use “go,” “make,” or another base form.",
+    ],
+    selfCheck: [
+      "Can you form an experience question with “ever” and the verb “try” from memory?",
+      "Can you answer a follow-up about when you went using “last Friday” and check your verb against the model?",
+      "Can you turn “I made a mug” into a question starting with “What did you” and match it to your rehearsal example?",
     ],
   },
   playbook: {
-    opening:
-      "Hi, good to meet you. We have twenty minutes, and I am going to start with one question, so just answer in your own words and do not worry about mistakes. What did you do at the weekend?",
-    closing:
-      "That was a good call, and it was only twenty minutes. You told me a real story in English and you asked me two questions back. For next time, the homework is on the screen: four short items and four sentences about your last month. Read those sentences out loud once before we meet again. Shall we find a time next week?",
-    correction:
-      "Correct the tense choice, the uncountable nouns, and the th sound, because those three come back every time. Say the fixed sentence once and ask for a repeat; do not explain it twice. Let go of unexpected vocabulary, article slips in a fast sentence, and anything that stops the story in the first two minutes.",
+    opening: "In twenty minutes, you'll be able to ask about an experience and keep the conversation going with two follow-ups.",
+    closing: "You got from a yes-or-no question to the story of a visit. Keep an ear on the verb after “did,” because that's the one that can slow down your next question. Next, you'll try the same exchange with a hobby you actually want to talk about.",
+    correction: "In the drill, I'll stop you on “did you went” and ask you to say the whole question with “go.” In the conversation, I'll wait until your turn ends to revisit one tense switch. I'll let article and preposition slips go if I can follow the visit.",
     onScreen: [
-      "Two timelines, one closed and one open, with the two Sochi sentences written on them",
-      "The nine target phrases, grouped in threes",
-      "The canteen dialogue with your part marked",
-      "The four homework items, so you can show what comes next",
+      "Lesson objective",
+      "The invitation “Try pottery this Saturday”",
+      "The cues “ever” and “last Saturday”",
     ],
   },
 };

@@ -27,6 +27,9 @@ const DANGER = { r: 238, g: 32, b: 28 };
 
 type Cursor = { doc: jsPDF; y: number; page: number };
 
+/** Move a unit to a fresh page when it will not fit where it is but does fit on one page. */
+type KeepTogether = (start: Cursor, draw: (from: Cursor) => Cursor) => Cursor;
+
 function setText(doc: jsPDF, size: number, color: { r: number; g: number; b: number }, bold = false) {
   doc.setFont(PDF_FONT, bold ? "bold" : "normal");
   doc.setFontSize(size);
@@ -44,8 +47,168 @@ function reserve(cursor: Cursor, needed: number): Cursor {
   return { ...cursor, y: MARGIN.top };
 }
 
+/**
+ * Inline emphasis, the one piece of markup authored lesson strings carry:
+ * `**word**` marks a phrase the task asks the learner to identify (the time
+ * marker, the bold claim, the focused phrase). It is not decoration — a task
+ * that says "mark the bold claim" is broken if the claim prints as plain text.
+ * Roboto has no mathematical-bold glyphs, so the markers are parsed into font
+ * runs rather than printed.
+ */
+type InlineRun = { text: string; bold: boolean };
+type InlineLine = { spans: InlineRun[]; width: number };
+
+function measureRun(doc: jsPDF, text: string, size: number, bold: boolean): number {
+  setText(doc, size, INK, bold);
+  return doc.getTextWidth(text);
+}
+
+function parseInlineRuns(text: string, baseBold = false): InlineRun[] {
+  const runs: InlineRun[] = [];
+  const marker = /\*\*([^*]+)\*\*/g;
+  let last = 0;
+  for (let match = marker.exec(text); match; match = marker.exec(text)) {
+    if (match.index > last) runs.push({ text: text.slice(last, match.index), bold: baseBold });
+    runs.push({ text: match[1] ?? "", bold: !baseBold });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) runs.push({ text: text.slice(last), bold: baseBold });
+  return runs;
+}
+
+function wrapInline(doc: jsPDF, text: string, size: number, maxWidth: number, baseBold = false): InlineLine[] {
+  type Word = { spans: InlineRun[]; width: number };
+  const words: Word[] = [];
+  let current: InlineRun[] = [];
+
+  const flushWord = () => {
+    if (current.length === 0) return;
+    const width = current.reduce((sum, span) => sum + measureRun(doc, span.text, size, span.bold), 0);
+    words.push({ spans: current, width });
+    current = [];
+  };
+
+  for (const run of parseInlineRuns(text, baseBold)) {
+    for (const part of run.text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        flushWord();
+      } else {
+        const previous = current[current.length - 1];
+        if (previous && previous.bold === run.bold) previous.text += part;
+        else current.push({ text: part, bold: run.bold });
+      }
+    }
+  }
+  flushWord();
+
+  const spaceWidth = measureRun(doc, " ", size, false);
+  const lines: InlineLine[] = [];
+  let lineWords: Word[] = [];
+  let lineWidth = 0;
+
+  const flushLine = () => {
+    if (lineWords.length === 0) return;
+    const spans: InlineRun[] = [];
+    const append = (span: InlineRun) => {
+      const previous = spans[spans.length - 1];
+      if (previous && previous.bold === span.bold) previous.text += span.text;
+      else spans.push({ ...span });
+    };
+    for (const [index, word] of lineWords.entries()) {
+      if (index > 0) append({ text: " ", bold: baseBold });
+      for (const span of word.spans) append(span);
+    }
+    lines.push({ spans, width: lineWidth });
+    lineWords = [];
+    lineWidth = 0;
+  };
+
+  for (const word of words) {
+    const extra = (lineWords.length > 0 ? spaceWidth : 0) + word.width;
+    if (lineWords.length > 0 && lineWidth + extra > maxWidth) flushLine();
+    lineWidth += (lineWords.length > 0 ? spaceWidth : 0) + word.width;
+    lineWords.push(word);
+  }
+  flushLine();
+  return lines.length > 0 ? lines : [{ spans: [], width: 0 }];
+}
+
+function drawInlineLine(
+  doc: jsPDF,
+  line: InlineLine,
+  x: number,
+  baseline: number,
+  size: number,
+  color: { r: number; g: number; b: number },
+): number {
+  let cursorX = x;
+  for (const span of line.spans) {
+    setText(doc, size, color, span.bold);
+    doc.text(span.text, cursorX, baseline);
+    cursorX += doc.getTextWidth(span.text);
+  }
+  return cursorX;
+}
+
+type TextLayout = { plain: string[]; rich?: undefined } | { plain?: undefined; rich: InlineLine[] };
+
+/** Wrap one field, taking the authored emphasis path only when `**` is present. */
+function layoutText(
+  doc: jsPDF,
+  text: string,
+  size: number,
+  maxWidth: number,
+  baseBold = false,
+): TextLayout {
+  if (text.includes("**")) return { rich: wrapInline(doc, text, size, maxWidth, baseBold) };
+  setText(doc, size, INK, baseBold);
+  return { plain: doc.splitTextToSize(text, maxWidth) as string[] };
+}
+
+function layoutLineCount(layout: TextLayout): number {
+  return layout.rich ? layout.rich.length : layout.plain.length;
+}
+
+/** Draw a wrapped field a line at a time; returns the baseline after the last line. */
+function drawTextLayout(
+  doc: jsPDF,
+  layout: TextLayout,
+  x: number,
+  startY: number,
+  size: number,
+  leading: number,
+  color: { r: number; g: number; b: number },
+  baseBold = false,
+): number {
+  let y = startY;
+  if (layout.rich) {
+    for (const line of layout.rich) {
+      drawInlineLine(doc, line, x, y, size, color);
+      y += leading;
+    }
+    return y;
+  }
+  setText(doc, size, color, baseBold);
+  for (const line of layout.plain) {
+    doc.text(line, x, y);
+    y += leading;
+  }
+  return y;
+}
+
 function wrapText(cursor: Cursor, text: string, size: number, lineHeight: number, color = INK, bold = false): Cursor {
   const doc = cursor.doc;
+  if (text.includes("**")) {
+    const lines = wrapInline(doc, text, size, CONTENT_WIDTH, bold);
+    let next = cursor;
+    for (const line of lines) {
+      next = reserve(next, lineHeight);
+      drawInlineLine(next.doc, line, MARGIN.left, next.y, size, color);
+      next.y += lineHeight;
+    }
+    return next;
+  }
   setText(doc, size, color, bold);
   const lines = doc.splitTextToSize(text, CONTENT_WIDTH) as string[];
   let next = cursor;
@@ -433,12 +596,16 @@ const PRON_RIGHT_W = CONTENT_WIDTH - PRON_LEFT_W - PRON_GAP;
 
 function drawPronunciation(
   cursor: Cursor,
-  name: string,
+  name: string | undefined,
   guidance: string,
   contrasts: { target: string; contrast: string; note: string }[],
 ): Cursor {
   let next = cursor;
-  next = wrapText(next, name, 11, 15, INK, true);
+  // The heading is optional: most authored lessons put the point in the
+  // guidance itself, and an empty heading would leave a blank line above it.
+  if (name?.trim()) {
+    next = wrapText(next, name, 11, 15, INK, true);
+  }
   next = wrapText(next, guidance, 9.8, 13.5, INK);
   next = { ...next, y: next.y + 4 };
 
@@ -565,15 +732,17 @@ function drawWorkedExample(
   const textX = boxX + PAD + LABEL_W;
   const textW = boxW - PAD - LABEL_W - PAD;
 
-  setText(doc, 9.8, INK);
-  const itemLines = doc.splitTextToSize(example.item, textW) as string[];
-  setText(doc, 9.8, OK, true);
-  const answerLines = doc.splitTextToSize(example.answer, textW) as string[];
-  setText(doc, 9.8, MUTED);
-  const whyLines = doc.splitTextToSize(example.why, textW) as string[];
+  const itemLayout = layoutText(doc, example.item, 9.8, textW);
+  const answerLayout = layoutText(doc, example.answer, 9.8, textW, true);
+  const whyLayout = layoutText(doc, example.why, 9.8, textW);
 
   const labelH = 11;
-  const boxH = PAD * 2 + itemLines.length * 13 + answerLines.length * 13 + whyLines.length * 12.5 + 4;
+  const boxH =
+    PAD * 2 +
+    layoutLineCount(itemLayout) * 13 +
+    layoutLineCount(answerLayout) * 13 +
+    layoutLineCount(whyLayout) * 12.5 +
+    4;
   // The label's caps reach ~5.6pt above its baseline. After a page break
   // `reserve` hands back `MARGIN.top`, so the label needs the same 6pt of
   // headroom as the script's field labels or its top edge sits in the header
@@ -593,20 +762,24 @@ function drawWorkedExample(
   // text, so the label reads as a gutter marker rather than a separate line.
   // The text column starts at a fixed `textX`; no label can then push the
   // wrapping and no tall answer can close the box early.
-  const rows: { name: string; lines: string[]; leading: number; color: typeof INK; bold: boolean }[] = [
-    { name: "Item", lines: itemLines, leading: 13, color: INK, bold: false },
-    { name: "Answer", lines: answerLines, leading: 13, color: OK, bold: true },
-    { name: "Why", lines: whyLines, leading: 12.5, color: MUTED, bold: false },
+  const rows: { name: string; layout: TextLayout; leading: number; color: typeof INK; bold: boolean }[] = [
+    { name: "Item", layout: itemLayout, leading: 13, color: INK, bold: false },
+    { name: "Answer", layout: answerLayout, leading: 13, color: OK, bold: true },
+    { name: "Why", layout: whyLayout, leading: 12.5, color: MUTED, bold: false },
   ];
   let y = boxTop + PAD + 9.6;
   for (const row of rows) {
     fieldLabel(doc, row.name, boxX + PAD, y);
-    setText(doc, 9.8, row.color, row.bold);
-    let lineY = y;
-    for (const line of row.lines) {
-      doc.text(line, textX, lineY);
-      lineY += row.leading;
-    }
+    const lineY = drawTextLayout(
+      doc,
+      row.layout,
+      textX,
+      y,
+      9.8,
+      row.leading,
+      row.color,
+      row.bold,
+    );
     y = lineY + 2;
   }
 
@@ -632,17 +805,11 @@ function numberedList(cursor: Cursor, items: string[], indent: number): Cursor {
   let next = cursor;
   for (const [index, item] of items.entries()) {
     const doc = next.doc;
-    setText(doc, 9.8, INK);
-    const lines = doc.splitTextToSize(item, CONTENT_WIDTH - indent) as string[];
-    next = reserve(next, lines.length * 13 + 6);
+    const layout = layoutText(doc, item, 9.8, CONTENT_WIDTH - indent);
+    next = reserve(next, layoutLineCount(layout) * 13 + 6);
     setText(doc, 9.8, BRAND, true);
     doc.text(`${index + 1}.`, MARGIN.left, next.y);
-    setText(doc, 9.8, INK);
-    let y = next.y;
-    for (const line of lines) {
-      doc.text(line, MARGIN.left + indent, y);
-      y += 13;
-    }
+    const y = drawTextLayout(doc, layout, MARGIN.left + indent, next.y, 9.8, 13, INK);
     next = { ...next, y: y + 6 };
   }
   return next;
@@ -696,9 +863,9 @@ function drawChecklist(cursor: Cursor, items: string[]): Cursor {
  * as the vocab table and the lesson plan, which is what stops a continuation
  * page printing a rule through its own first line.
  *
- * `objective` is optional because the lesson content has not been authored
- * with one yet. A brief with no objective is just the numbered heading; the
- * learner's task follows as a drill of its own.
+ * `objective` is optional in the type so a brief with no objective still
+ * prints as just the numbered heading. Every authored trial lesson supplies
+ * one, and the learner's task follows as a drill of its own.
  */
 function drawStageBrief(
   cursor: Cursor,
@@ -816,16 +983,13 @@ function drawAnsweredItems(cursor: Cursor, items: string[], answers: string[]): 
     const inline = answer.length > 0 && doc.getTextWidth(answer) <= avail * 0.42;
     setText(doc, 9.8, INK);
     const itemW = inline ? avail - answerW - ARROW_W : avail;
-    const lines = doc.splitTextToSize(item, itemW) as string[];
+    const itemLayout = layoutText(doc, item, 9.8, itemW);
     // Measured before reserving, not after: a dropped answer can wrap to any
     // number of lines, and reserving one line then drawing three is how the
     // answer's last line lands in the bottom margin. `drawAnswers` solved the
     // same problem the same way.
-    let answerLines: string[] = [];
-    if (answer.length > 0 && !inline) {
-      setText(doc, 9.8, OK, true);
-      answerLines = doc.splitTextToSize(answer, avail) as string[];
-    }
+    const answerLayout =
+      answer.length > 0 && !inline ? layoutText(doc, answer, 9.8, avail, true) : null;
 
     // The arrow rides 4.5pt above its baseline. After a page break `reserve`
     // hands back `y === MARGIN.top`, so an item that lands first on a fresh page
@@ -833,21 +997,25 @@ function drawAnsweredItems(cursor: Cursor, items: string[], answers: string[]): 
     // one whose stroke merely reaches over the line. Same fix, same reason, as
     // the label headroom in `drawScriptField`.
     const HEADROOM = 6;
-    next = reserve(next, (lines.length + answerLines.length) * 13 + 4 + HEADROOM);
+    next = reserve(
+      next,
+      (layoutLineCount(itemLayout) + (answerLayout ? layoutLineCount(answerLayout) : 0)) * 13 +
+        4 +
+        HEADROOM,
+    );
     next = { ...next, y: Math.max(next.y, MARGIN.top + HEADROOM) };
     setText(doc, 9.8, BRAND, true);
     doc.text(`${index + 1}.`, MARGIN.left, next.y);
 
-    setText(doc, 9.8, INK);
-    let y = next.y;
+    let y = drawTextLayout(doc, itemLayout, MARGIN.left + INDENT, next.y, 9.8, 13, INK);
     let lastW = 0;
-    for (const [lineIndex, line] of lines.entries()) {
-      doc.text(line, MARGIN.left + INDENT, y);
-      if (lineIndex === lines.length - 1) {
-        setText(doc, 9.8, INK);
-        lastW = doc.getTextWidth(line);
-      }
-      y += 13;
+    if (itemLayout.rich) {
+      const last = itemLayout.rich[itemLayout.rich.length - 1];
+      lastW = last?.width ?? 0;
+    } else {
+      const last = itemLayout.plain[itemLayout.plain.length - 1] ?? "";
+      setText(doc, 9.8, INK);
+      lastW = doc.getTextWidth(last);
     }
     if (answer.length > 0) {
       if (inline) {
@@ -855,12 +1023,8 @@ function drawAnsweredItems(cursor: Cursor, items: string[], answers: string[]): 
         drawArrow(doc, arrowX, y - 13);
         setText(doc, 9.8, OK, true);
         doc.text(answer, arrowX + ARROW_W - 4, y - 13);
-      } else {
-        setText(doc, 9.8, OK, true);
-        for (const line of answerLines) {
-          doc.text(line, MARGIN.left + INDENT, y);
-          y += 13;
-        }
+      } else if (answerLayout) {
+        y = drawTextLayout(doc, answerLayout, MARGIN.left + INDENT, y, 9.8, 13, OK, true);
       }
     }
     next = { ...next, y: y + 5 };
@@ -890,6 +1054,7 @@ function drawScript(
       answers: string[];
     };
   },
+  keep?: KeepTogether,
 ): Cursor {
   let next = cursor;
   next = drawScriptField(next, "Say", `"${block.say}"`);
@@ -902,15 +1067,21 @@ function drawScript(
   next = { ...next, y: next.y + 9 };
   next = drawDrill(next, "", block.explain);
 
-  next = drawScriptField(next, "Practice", block.practice.instruction);
-  if (block.practice.example) {
-    next = drawWorkedExample(next, block.practice.example, { label: "Example", indent: 10 });
-  }
-  next = drawAnsweredItems(next, block.practice.items, block.practice.answers);
+  // Keep Practice (label, worked example and answered items) together when it
+  // fits a page: a live tutor should not turn a sheet mid-example, and the tail
+  // on the next page used to be three orphaned lines.
+  const practice = (start: Cursor): Cursor => {
+    let p = drawScriptField(start, "Practice", block.practice.instruction);
+    if (block.practice.example) {
+      p = drawWorkedExample(p, block.practice.example, { label: "Example", indent: 10 });
+    }
+    return drawAnsweredItems(p, block.practice.items, block.practice.answers);
+  };
+  next = keep ? keep(next, practice) : practice(next);
   return { ...next, y: next.y + 2 };
 }
 
-function drawBlock(cursor: Cursor, block: Block): Cursor {
+function drawBlock(cursor: Cursor, block: Block, keep?: KeepTogether): Cursor {
   switch (block.type) {
     case "title": {
       const next = reserve(cursor, 40);
@@ -974,7 +1145,7 @@ function drawBlock(cursor: Cursor, block: Block): Cursor {
     case "checklist":
       return drawChecklist(cursor, block.items);
     case "script":
-      return drawScript(cursor, block);
+      return drawScript(cursor, block, keep);
     case "writing":
       return drawWriting(cursor, block.instruction, block.support, block.lines);
     case "answers":
@@ -998,25 +1169,57 @@ function drawHeaderFooter(doc: jsPDF, title: string, pageCount: number) {
   }
 }
 
-/**
- * Build the PDF and return it as a Blob.
- *
- * `jsPDF` is imported dynamically at call time so its ~340 KB stays in its own
- * chunk and never delays the dashboard's first paint.
- */
-export async function renderPdf(document: ExportDoc): Promise<Blob> {
-  const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), loadPdfFonts()]);
-
-  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
-
+function installFonts(doc: jsPDF, fonts: { regular: string; bold: string }): void {
   doc.addFileToVFS("Roboto-Regular.ttf", fonts.regular);
   doc.addFileToVFS("Roboto-Bold.ttf", fonts.bold);
   doc.addFont("Roboto-Regular.ttf", PDF_FONT, "normal");
   doc.addFont("Roboto-Bold.ttf", PDF_FONT, "bold");
   doc.setFont(PDF_FONT, "normal");
+}
+
+/**
+ * Build the PDF and return it as a Blob.
+ *
+ * `jsPDF` is imported dynamically at call time so its ~340 KB stays in its own
+ * chunk and never delays the dashboard's first paint.
+ *
+ * Pagination keeps four units together when each fits on a page: a learner's
+ * stage (its brief, worked example and drill), a tutor stage's Practice block
+ * (label, worked example and answered items), a section heading with the note
+ * or answer key it introduces, and the answer key with its model answer.
+ * Without this a unit splits across pages and leaves a handful of lines alone
+ * on a fresh sheet. Measuring by drawing the unit on a scratch document keeps
+ * the height calculation in the same renderer that draws it — there is no
+ * second set of spacing constants to drift.
+ */
+export async function renderPdf(document: ExportDoc): Promise<Blob> {
+  const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), loadPdfFonts()]);
+
+  const createDoc = () => {
+    const next = new jsPDF({ unit: "pt", format: "a4", compress: true });
+    installFonts(next, fonts);
+    return next;
+  };
+  const doc = createDoc();
 
   const level = CEFR_META[document.meta.level];
   let cursor: Cursor = { doc, y: MARGIN.top, page: 1 };
+
+  const fitsOnOnePage = (start: Cursor, draw: (from: Cursor) => Cursor): boolean => {
+    const scratch = createDoc();
+    draw({ doc: scratch, y: start.y, page: 1 });
+    return scratch.getNumberOfPages() === 1;
+  };
+  const keepAt: KeepTogether = (start, draw) => {
+    // If it does not fit in the remaining space but would fit on a fresh page,
+    // start that fresh page before drawing it. A unit taller than a whole page
+    // is left to split naturally.
+    if (!fitsOnOnePage(start, draw) && fitsOnOnePage({ ...start, y: MARGIN.top }, draw)) {
+      start.doc.addPage();
+      return draw({ ...start, y: MARGIN.top, page: start.page + 1 });
+    }
+    return draw(start);
+  };
 
   // Masthead: brand on the left, document kind on the right.
   setText(doc, 10, BRAND, true);
@@ -1028,8 +1231,66 @@ export async function renderPdf(document: ExportDoc): Promise<Blob> {
   cursor = { ...cursor, y: cursor.y + 8 };
   cursor = horizontalRule(cursor);
 
-  for (const block of document.blocks) {
-    cursor = drawBlock(cursor, block);
+  for (let index = 0; index < document.blocks.length; index += 1) {
+    const block = document.blocks[index];
+    const next = document.blocks[index + 1];
+
+    // A learner's stage is one unit on paper: the numbered heading and its
+    // objective, the worked example, and the drill the task introduces. Left
+    // to flow, a stage heading can sit alone at the foot of a page or the
+    // instruction can end one page while its numbered items start the next.
+    if (block?.type === "stageBrief") {
+      const example = next?.type === "workedExample" ? next : undefined;
+      const drillAt = example ? index + 2 : index + 1;
+      const drill = document.blocks[drillAt];
+      if (drill?.type === "drill") {
+        cursor = keepAt(cursor, (start) => {
+          let unit = drawBlock(start, block);
+          if (example) unit = drawBlock(unit, example);
+          return drawBlock(unit, drill);
+        });
+        index = drillAt;
+        continue;
+      }
+    }
+
+    // A worked example belongs to the exercise printed under it; do not let a
+    // page break land between the model and the question it models.
+    if (block?.type === "workedExample" && next?.type === "exercise") {
+      cursor = keepAt(cursor, (start) => drawBlock(drawBlock(start, block), next));
+      index += 1;
+      continue;
+    }
+
+    // "Write your own" is a heading and one ruled writing block: the support
+    // words and lines belong under that heading, not on the next sheet.
+    if (block?.type === "section" && next?.type === "writing") {
+      cursor = keepAt(cursor, (start) => drawBlock(drawBlock(start, block), next));
+      index += 1;
+      continue;
+    }
+
+    if (block?.type === "section" && next?.type === "answers") {
+      const model = document.blocks[index + 2];
+      if (model?.type === "note") {
+        // The key and its worked model answer are one marking unit: moving the
+        // model alone to the next page can leave a three-line final sheet.
+        cursor = keepAt(cursor, (start) =>
+          drawBlock(drawBlock(drawBlock(start, block), next), model),
+        );
+        index += 2;
+      } else {
+        cursor = keepAt(cursor, (start) => drawBlock(drawBlock(start, block), next));
+        index += 1;
+      }
+      continue;
+    }
+    if (block?.type === "section" && next?.type === "note") {
+      cursor = keepAt(cursor, (start) => drawBlock(drawBlock(start, block), next));
+      index += 1;
+      continue;
+    }
+    if (block) cursor = drawBlock(cursor, block, keepAt);
   }
 
   drawHeaderFooter(doc, `${document.meta.lessonTitle}`, doc.getNumberOfPages());

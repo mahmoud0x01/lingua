@@ -22,8 +22,6 @@ const lesson: TrialLesson = {
     {
       name: "Warm-up",
       minutes: 5,
-      teacher: "Ask about the weekend.",
-      student: "Answers with past forms.",
       script: {
         say: "What did you do at the weekend?",
         ask: "What happened first?",
@@ -39,8 +37,6 @@ const lesson: TrialLesson = {
     {
       name: "Present",
       minutes: 10,
-      teacher: "Model the past simple.",
-      student: "Repeats and notes the form.",
       script: {
         say: "Listen to how I say it.",
         ask: "Where is the -ed?",

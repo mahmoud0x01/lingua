@@ -1,7 +1,8 @@
 # Lesson authoring standard
 
-Everything below is enforced by `lessons.test.ts`. Read it before editing a
-lesson file — a lesson that fails these assertions ships as a broken PDF.
+Everything below is enforced by `lessons.test.ts` and the PDF render tests in
+`pdf/render.test.ts`. Read both before editing a lesson file — a lesson that
+fails these assertions ships as a broken PDF.
 
 ## Shape
 
@@ -50,8 +51,11 @@ an activity note leaked into something meant to be said out loud.
 Every lesson produces three documents from one block tree: a **student lesson**
 (read alone, no tutor, answer key at the back), a **tutor script** (this file on
 paper, answers inline), and **homework**. The fields above describe the tutor's
-half. These describe the student's, and they are optional in the type for one
-reason only — so the documents could ship before the content did.
+half. These describe the student's. Every authored trial lesson now carries all
+of them, and `lessons.test.ts` asserts that — a new level without them fails the
+suite. They stay optional in the TypeScript types so synthetic fixtures can omit
+them, and so a half-authored lesson degrades instead of printing garbage: the
+builders still omit each field cleanly when it is absent.
 
 - `objective` — one sentence naming a capability, not a topic. "Tell a story so
   the listener knows which event happened first", not "The past perfect".
@@ -64,20 +68,24 @@ reason only — so the documents could ship before the content did.
 - `script.practice.example` and `exercise.example` — one solved item shown
   *before* the drill, shaped `{ item, answer, why }`. The `why` is one
   learner-facing sentence of reasoning. A printed learner who meets only the
-  instruction and then the answer has never seen the move performed.
+  instruction and then the answer has never seen the move performed. `Exercise`
+  carries `example?` and `hint?` on all four kinds, and `lessons.test.ts`
+  requires a worked example on every exercise of an authored lesson.
 - `wrapUp.selfCheck` — three or four "Can you …?" questions answerable alone.
   Checkable, concrete: "Can you put the earlier event in had + the third form
   without stopping to think?" Not "Do you understand the past perfect?"
 
 The rule that keeps this honest: **the student document must never contain a
 tutor-voiced string**, and `blocks.test.ts` / `document.test.ts` assert exactly
-that by searching the serialised blocks for `say`, `ask`, `ifStuck`, every
-`explain` point, `practice.instruction`, `stage.teacher` and `stage.student`.
-Nothing in the builder falls back to a tutor field: a stage with no
-`studentTask` prints no drill, and a lesson with no learner fields prints no
-stage section at all. If a sentence only makes sense to someone standing in the
-room, it belongs in `script`, and `script` never reaches this document.
-
+that by searching the serialised blocks for `script.say`, `script.ask`,
+`script.ifStuck`, every `explain` point and `script.practice.instruction`
+(`blocks.test.ts` also checks `practice.answers`), and by forbidding any
+`script` block in the student document at all. The learner-authored fields are
+the only stage content the student handout prints. Nothing in the builder falls
+back to a tutor field: a stage with no `studentTask` prints no drill, and a
+lesson with no learner fields prints no stage section at all. If a sentence only
+makes sense to someone standing in the room, it belongs in `script`, and
+`script` never reaches this document.
 
 ## Voice
 
@@ -85,9 +93,33 @@ room, it belongs in `script`, and `script` never reaches this document.
   a full stop.
 - `focus` explains: what this level actually is, in one sentence. It must not
   restate the promise.
-- Stages read as instructions to a teacher standing in the room: "Model the
-  form on the board, then ask one real question." Not "students learn X".
+- A stage has three voices, and they are not interchangeable.
+  `stage.objective` is a learner-facing purpose sentence ("By the end you can
+  say which event happened first") — not "students learn X", and not an
+  instruction to the tutor. `stage.studentTask` is a solo task instruction for
+  the learner, readable on paper with nobody in the room. `script` is what the
+  tutor says and does aloud, so it may address the student directly and never
+  uses "the student" third-person phrasing — that means an activity note leaked
+  into something meant to be spoken.
 - `wrapUp.watchFor` are errors to listen for next time, phrased for the tutor.
+
+## Markup and glyphs
+
+`**phrase**` is the only inline markup an authored string may carry. It is used
+where a task asks the learner to find or mark a bold phrase, and for speaker
+names in a model. Both renderers turn it into Roboto Bold and never print the
+markers: the PDF through `wrapInline` / `drawInlineLine` in `pdf/render.ts`, the
+on-screen sheet through `RichText` in `LessonSheet.tsx`. No other Markdown, no
+backticks, no stray `*`.
+
+PDF text may use only characters present in the bundled static Roboto TTFs (896
+codepoints, including Cyrillic, curly quotes and em dashes). Never use `→`, IPA
+symbols such as `ʃ`, `✓`, `✗`, arrows or emoji; rewrite the sentence naturally
+or use ASCII / an em dash. `render.test.ts` fails on any codepoint missing from
+the font's cmap and on a literal `**` in finished output.
+
+`pronunciation.name` is optional: omit the heading when the guidance already
+names the point. `contrasts` stay 3.
 
 ## Vocabulary
 
@@ -107,6 +139,10 @@ that no one says alone.
 - `choice`: 3–4 options; correct indices must not all be the same.
 - `match`: at least 4 pairs, no duplicate left or right entries.
 - `transform`: an instruction plus the sentence, in one prompt.
+
+Every exercise also carries `hint` (one line of nudge, e.g. "the verb does not
+change") and `example` (a solved item shown above it). Both are required by
+`lessons.test.ts` for authored lessons, on all four kinds.
 
 Never write an exercise whose answer is visible in the prompt.
 

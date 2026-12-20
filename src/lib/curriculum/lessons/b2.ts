@@ -1,191 +1,183 @@
-// B2 trial lesson: disagreeing at work without sounding rude — inversion after
-// negative adverbials, plus the register gap Russian speakers carry into English.
+// B2 trial lesson: "Who Checked the Side Door?"
 //
-// Twenty minutes, five stages: warm-up, chunks, dialogue, grammar, production.
-// The shop version of this lesson runs longer and carries a separate
-// pronunciation drill and a second round of controlled practice; the trial
-// teaches the same point with less paper in between.
+// Twenty minutes, five stages: warm-up, vocabulary, dialogue, core language,
+// production. The learner-facing layer (objective, studentTask, worked
+// examples, selfCheck) prints in the student lesson PDF; the script layer
+// prints only in the tutor script.
 import type { TrialLesson } from "../types";
 
 export const B2_LESSON: TrialLesson = {
   level: "B2",
-  title: "Disagreeing Without a Fight",
-  promise:
-    "By the end you can disagree with a colleague in a meeting, concede what is fair, and still land your point without the room turning cold.",
+  title: "Who Checked the Side Door?",
+  objective: "You can relay a report, keep its uncertainty intact, and say what still needs checking.",
+  promise: "You can give a credible update when people need an answer and the facts are still coming in.",
   durationMin: 20,
-  focus:
-    "B2 is not about new tenses for their own sake; it is about range and control — choosing the structure that sets the tone, and knowing that the same idea can be delivered as a verdict or as an offer.",
+  focus: "You use reported speech to keep the source and strength of a claim visible.",
   stages: [
     {
-      name: "Warm-up: a decision you pushed back on",
+      name: "Warm-up",
       minutes: 3,
-      teacher:
-        "Ask for a time the student disagreed with a decision at work. Let them say it their natural way, then repeat their sentence back in a more diplomatic form without explaining why yet.",
-      student:
-        "Describes the situation in three or four sentences and hears the difference between the two versions.",
+      objective: "Identify whether an update comes from your own check or someone else's report.",
+      studentTask: "Mark the source of each bold claim as OWN CHECK or OTHER PERSON using only the wording of the item.",
       script: {
-        say: "Before we touch any language, I want a real example from you. Think of a decision at work you disagreed with — a deadline, a price, the way something was being done — and tell me what you actually said at the time. Say it the way you said it then, not the polite version. I'll repeat it back to you afterwards and you can tell me whether it sounds like the same person.",
-        ask: "Hearing those two versions side by side, which one would have kept the room on your side?",
-        ifStuck:
-          "One sentence is enough: what the decision was, and what you said to the person who made it. Start with 'I told them that…' and I'll take it from there.",
+        say: "People are on their way to the workshop, and the side door may be stuck. Before you send an update, look at how you know each thing.",
+        ask: "In “Rosa said the side door was locked,” who supplies the information?",
+        ifStuck: "Underline “Rosa said.” Point to the name and say who sent the report.",
         explain: [
-          "The blunt version you just gave me usually works in Russian because the disagreement itself carries the respect.",
-          "English keeps the same disagreement but moves it later in the sentence, so the listener hears what you accept before what you reject.",
-          "The opening clause is not politeness for its own sake: it tells the listener which part is a judgement and which part is a fact.",
-          "Nothing here makes you less direct. The disagreement stays word for word, it simply stops being the first thing the room hears.",
+          "If you say “I tried the door,” you put your own observation on the record.",
+          "When you say “Rosa said,” you pass on Rosa's account and let people see the source for themselves.",
         ],
         practice: {
-          instruction:
-            "Same situation, said again my way. I'll give you a line and you re-say it so the other person stays on your side.",
+          instruction: "Label the source of each bold claim OWN CHECK or OTHER PERSON.",
+          example: {
+            item: "I pulled the handle and checked that **the door was locked**.",
+            answer: "OWN CHECK",
+            why: "You say you tested the handle yourself.",
+          },
           items: [
-            "Say this to your manager without starting with the problem: 'This deadline is impossible.'",
-            "A colleague wants to cut testing. Disagree without opening with the disagreement.",
-            "Soften this into an observation rather than a verdict: 'The price is too high.'",
+            "Rosa told me that **the keypad had gone dark**.",
+            "I went round and saw that **the main entrance was open**.",
+            "The caretaker texted that **the side door was locked**.",
           ],
           answers: [
-            "I see your point about the client, but this deadline is impossible.",
-            "That is a fair point, but I would rather not cut testing at this stage.",
-            "To be fair, the price looks high for what the client is actually getting.",
+            "OTHER PERSON",
+            "OWN CHECK",
+            "OTHER PERSON",
           ],
         },
       },
     },
     {
-      name: "Vocabulary: hedging and pushing back",
+      name: "Vocabulary",
       minutes: 4,
-      teacher:
-        "Group the nine items into agreeing-with-a-doubt, disagreeing-softly, and refusing-cleanly. Ask the student to place each chunk in one group, then to use two of them about their own team.",
-      student:
-        "Sorts the chunks, notices that English disagreement almost always starts by giving something, then produces two true sentences.",
+      objective: "Use compact phrases for a source, an in-person check, and a follow-up.",
+      studentTask: "Read the vocabulary examples and choose from “get hold of,” “check in person,” “keep people posted,” and “as far as I know” for each situation.",
       script: {
-        say: "Nine phrases, and I want them in three piles rather than a list: agreeing with a doubt, disagreeing softly, and refusing cleanly. Read them in English only — don't translate them in your head. While you sort, watch for the thing you'll notice in a minute: almost none of these starts with the disagreement itself.",
-        ask: "Which of these do you find hardest to say out loud without feeling rude?",
-        ifStuck:
-          "Take one: 'I see your point, but'. Just tell me which pile it goes in, then say it once to me and we'll do the next one together.",
+        say: "You need to reach someone, check the door, and tell people what happens next. Let's give each of those moves a phrase.",
+        ask: "Which phrase promises to send people more news as it comes in?",
+        ifStuck: "Think about a second message after an update. Read “keep people posted” and say who you'd keep posted.",
         explain: [
-          "The three piles are doing different jobs: agreeing with a doubt, disagreeing softly, and refusing cleanly without an exit.",
-          "Almost every phrase here gives the other person something first, and the disagreement lands in the second half.",
-          "These chunks are fixed. Change the word order and the softness disappears, even though the grammar stays correct.",
-          "The register matters too when we get to the dialogue, so pick the temperature as well as the meaning.",
+          "Use “get hold of” when you manage to reach someone by phone or message.",
+          "If you “check in person,” you go there and see the situation for yourself.",
+          "“As far as I know” limits your claim to the information you currently have.",
+          "A faulty keypad can stop the door opening even when you enter the right code.",
         ],
         practice: {
-          instruction:
-            "Two of these about your own team, then the rest as one-line responses. Keep them as they are, don't rebuild them.",
+          instruction: "Choose from “get hold of,” “check in person,” “keep people posted,” and “as far as I know.”",
+          example: {
+            item: "You make it clear that you may be missing some information.",
+            answer: "as far as I know",
+            why: "You limit the claim to what you currently know.",
+          },
           items: [
-            "Your team wants to skip the review. Refuse cleanly with I'm afraid I can't.",
-            "Concede that a colleague is right, then hold your own point.",
-            "Someone proposes something you think is risky. Ask them to defend it, using devil's advocate.",
-            "Restate your position so it sounds like the same idea rather than a new one.",
+            "You reach the caretaker after your first call goes unanswered.",
+            "You go to the door yourself and see whether it opens.",
+            "You send brief updates as more details come in.",
           ],
           answers: [
-            "I'm afraid I can't sign that off before the review.",
-            "That is a fair point, but I still think the timeline is the real problem.",
-            "Let me play devil's advocate for a minute: what happens if it breaks in week one?",
-            "To put it another way, I'm not against the plan, I'm against the date.",
+            "get hold of",
+            "check in person",
+            "keep people posted",
           ],
         },
       },
     },
     {
-      name: "Dialogue: the launch date",
+      name: "Dialogue",
       minutes: 3,
-      teacher:
-        "Read the dialogue once. Then ask: who concedes first, who actually gets their way, and which line would have cost Elena the argument if Mark had said it differently.",
-      student:
-        "Answers on the level of intention rather than grammar, then reads Elena's part with the right amount of coolness.",
+      objective: "Pull out the report, the possible cause, and the planned check.",
+      studentTask: "Read both roles aloud and copy the short phrase that gives each requested detail.",
       script: {
-        say: "This is a planning meeting where the launch date can't hold. I'll read both parts at normal speed and you just listen the first time — no notes. Two colleagues, Elena and Mark, and neither of them is being difficult; that's exactly what's worth listening for.",
-        ask: "Whose position actually survives the meeting, the date or the beta?",
-        ifStuck:
-          "I'll read the first four lines again. Just tell me which of the two is asking for something to change.",
+        say: "You read Lia and I'll read Omar. Listen for what Rosa reports, what she suspects, and what Lia will do about it.",
+        ask: "Does Rosa report a faulty keypad as a fact or a possibility?",
+        ifStuck: "Read the line with “might.” Put it next to “The keypad is faulty” and hear how the claims differ.",
         explain: [
-          "Both of them are disagreeing, and both have already given the other person a point before they take one back.",
-          "Elena is the one asking for change, and Mark's answer is a concession with a refusal buried inside it rather than a counter-attack.",
-          "The room stays warm because the strongest lines are still framed as his reading of the risk, not as her mistake.",
-          "Watch the ending: he hands her a wording she can use with the client, which is how the person who wins here wins.",
+          "“Was still locked” reports the condition Rosa described at the time she spoke.",
+          "“Might be faulty” passes on a possible cause and leaves room for a different explanation.",
         ],
         practice: {
-          instruction:
-            "Say Elena's line the way it comes out when she is losing her temper, then the version from the meeting. I want to hear the difference.",
+          instruction: "Copy the shortest complete phrase in the dialogue that gives each detail.",
+          example: {
+            item: "What Omar volunteers to put up",
+            answer: "a sign",
+            why: "Omar offers to put up a sign to direct incoming members.",
+          },
           items: [
-            "Mark says the date is unsafe. You want the date. Open with a concession.",
-            "He repeats the risk. Put your strongest argument for announcing on the fifteenth.",
-            "You still need something to promise on the call. Say what you will take to the client.",
+            "The condition of the side door Rosa reported, from “still” onward",
+            "The verb phrase that gives the possible fault, starting with the modal",
+            "The time Lia will check, including the preposition",
           ],
           answers: [
-            "I see your point, but the client has already announced the fifteenth.",
-            "Not only would we lose the announcement, we would also look like we cannot cope with pressure.",
-            "That said, I need a date I can promise on the call today, so let me take the beta idea to them.",
+            "still locked",
+            "might be faulty",
+            "at six",
           ],
         },
       },
     },
     {
-      name: "Grammar: not only, never, under no circumstances",
+      name: "Core language",
       minutes: 6,
-      teacher:
-        "Write Not only did we miss the deadline, but we also paid for it on the board and underline the inverted auxiliary. Show that the same sentence without inversion sounds flat, and that inversion is for emphasis, never for routine reporting.",
-      student:
-        "Transforms four flat sentences into inverted ones, then says one about their own project.",
+      objective: "Report an earlier message using said and preserve what its source did and did not know.",
+      studentTask: "Read the rule and examples, then fill each blank with was, were, or might be to report the message.",
       script: {
-        say: "Look at the sentence on the screen: 'Not only did we miss the deadline, but we also paid for it.' The verb has jumped in front of the subject, the way it would in a question, and that isn't an accident — it's where the sentence gets its weight. A line like that is something you defend; you would never use it to report progress.",
-        ask: "Where in your own team's meetings would a sentence like that be too much?",
-        ifStuck:
-          "Let's keep it mechanical. Take 'We rarely see a shift in tone like that' and start it with 'Rarely'. Move the auxiliary and nothing else — that's the whole trick.",
+        say: "Put the source first. Then give the claim at the strength it had when you heard it.",
+        ask: "What happens to “might be” when you report that phrase after “Rosa said”?",
+        ifStuck: "Start with “Rosa said the keypad.” Now copy “might be faulty” straight across from her message.",
         explain: [
-          "Inversion moves only the auxiliary: the main verb stays with the subject, so you get Not only did we miss, never Not only missed we.",
-          "Rarely, never, no sooner and under no circumstances all trigger it, and so does not only when it comes first in the sentence.",
-          "The inverted clause is half of a pair. Not only needs but also, and no sooner needs than, otherwise the sentence is left hanging.",
-          "Use it once for the sentence you would defend. A meeting where every line inverts reads as theatrical rather than firm.",
+          "Use the person's name plus “said” when the update comes from an earlier message.",
+          "When you report what was true at the time of that message, “is” can move back to “was” and “are” to “were.”",
+          "Keep “might” if your source used it, since changing it to “was” turns a possibility into a reported assertion.",
         ],
         practice: {
-          instruction:
-            "Four flat sentences. Say each one with the adverbial at the front, and keep the rest of the sentence intact.",
+          instruction: "Complete each report of the earlier message with was, were, or might be.",
+          example: {
+            item: "Rosa said, “The keypad might be faulty.” — Rosa said the keypad ___ faulty.",
+            answer: "might be",
+            why: "Rosa offered a possible cause, so you keep her “might be.”",
+          },
           items: [
-            "We rarely see a shift in tone like that.",
-            "We should not promise a date under any circumstances.",
-            "She had no sooner sent the email than the client called back.",
-            "We not only missed the deadline, we also paid for the reprint.",
+            "Rosa said, “The side door is locked.” — Rosa said the side door ___ locked.",
+            "Rosa said, “The spare keys are upstairs.” — Rosa said the spare keys ___ upstairs.",
+            "Rosa said, “The latch might be bent.” — Rosa said the latch ___ bent.",
           ],
           answers: [
-            "Rarely do we see a shift in tone like that.",
-            "Under no circumstances should we promise a date.",
-            "No sooner had she sent the email than the client called back.",
-            "Not only did we miss the deadline, we also paid for the reprint.",
+            "was",
+            "were",
+            "might be",
           ],
         },
       },
     },
     {
-      name: "Production: the pushback, once more with the inversion",
+      name: "Production",
       minutes: 4,
-      teacher:
-        "Go straight into the role play: student is against the date, teacher is the client-facing colleague who keeps pushing. Do not rescue them mid-sentence, and note errors on paper only.",
-      student:
-        "Holds their position for ninety seconds while conceding one point, then compares it with their opening version.",
+      objective: "Give arriving members an update that distinguishes the report, the possible cause, and your next action.",
+      studentTask: "Complete the rehearsal with was, might be, or will once each, then write the member update in Production.",
       script: {
-        say: "Now we swap sides. You're the one against the date; I'm the colleague who has to face the client. One real point conceded, and you keep the rest. I won't rescue you mid-sentence — if you go quiet, I'll simply wait. Then we look at what you said at the start of the lesson and what you said just now.",
-        ask: "Which half was harder, conceding the point or holding your position once you'd conceded?",
-        ifStuck:
-          "Start with the concession on its own: 'That is a fair point, but…' and stop there. I'll answer you, and you take the next sentence from my reply.",
+        say: "You're on the front desk. It's 5:45, members are on their way, and Rosa sent a message at 5:40. Give me the update you'd send them.",
+        ask: "Which word in your update keeps the keypad fault open as a possibility?",
+        ifStuck: "Give me three lines in order. Start them with “Rosa said,” “She also said,” and “I will.”",
         explain: [
-          "Conceding is not the same as agreeing, and one real concession buys you the right to refuse the rest without sounding self-interested.",
-          "Concede something specific, because a general that is a fair point sounds like a reflex and the room stops hearing it.",
-          "The order matters more than the words: concede, then hold, and never put the refusal first and the concession in afterwards.",
-          "Under pressure, say the concession, pause, then take your sentence. Silence reads as confidence here, not as weakness.",
+          "Start with the source and time of the report so arriving members know how recent the information is.",
+          "Give the possible cause and then your plan, so people can act while the cause is still open.",
         ],
         practice: {
-          instruction:
-            "I'm the colleague facing the client and I'm pushing. For each one, say your line aloud and keep the position.",
+          instruction: "Use was, might be, or will once each to complete the report and the plan.",
+          example: {
+            item: "The caretaker said at five, “The main entrance is open.” — The caretaker said at five that the main entrance ___ open.",
+            answer: "was",
+            why: "You are reporting the condition as the caretaker described it at five.",
+          },
           items: [
-            "Concede my point about the client, then keep your position on the date.",
-            "I ask you to commit today. Refuse cleanly and offer something in return.",
-            "I say the team will look like it cannot cope with pressure. Answer back.",
+            "Rosa at 5:40, “The side door is still locked.” — Rosa said the side door ___ still locked.",
+            "Rosa at 5:40, “The keypad might be faulty.” — Rosa said the keypad ___ faulty.",
+            "Your promise to check at 6:00 — I ___ check at six.",
           ],
           answers: [
-            "That is a fair point, and the client has waited since spring, but I cannot commit to the fifteenth.",
-            "I'm afraid I can't commit today, but I can give them a beta date this afternoon.",
-            "Not only would we look unable to cope, we would also be selling them something we know breaks.",
+            "was",
+            "might be",
+            "will",
           ],
         },
       },
@@ -193,212 +185,211 @@ export const B2_LESSON: TrialLesson = {
   ],
   vocab: [
     {
-      en: "I see your point, but",
-      translation: "понимаю, но",
-      example:
-        "I see your point, but the client has already announced the date publicly.",
+      en: "the side door",
+      translation: "боковая дверь",
+      example: "You'll find the side door round the corner.",
     },
     {
-      en: "that said",
-      translation: "при этом",
-      example:
-        "The design is strong; that said, the form is still confusing to fill in.",
+      en: "still locked",
+      translation: "всё ещё заперта",
+      example: "The door was still locked when I left.",
     },
     {
-      en: "to be fair",
-      translation: "справедливости ради",
-      example:
-        "The brief changed twice, and to be fair, we had also moved the date ourselves.",
+      en: "a faulty keypad",
+      translation: "неисправная клавиатура кодового замка",
+      example: "The caretaker replaced a faulty keypad last week.",
     },
     {
-      en: "a fair point",
-      translation: "справедливое замечание",
-      example:
-        "That is a fair point and I will raise it with the client tomorrow.",
+      en: "get hold of",
+      translation: "связаться с кем-либо",
+      example: "I couldn't get hold of the caretaker by phone.",
     },
     {
-      en: "play devil's advocate",
-      translation: "спорить ради проверки идеи",
-      example:
-        "Let me play devil's advocate for a minute: what happens if the beta is late?",
+      en: "as far as I know",
+      translation: "насколько я знаю",
+      example: "The workshop will start at six, as far as I know.",
     },
     {
-      en: "cope with pressure",
-      translation: "справляться с давлением",
-      example:
-        "The smaller team simply cannot cope with pressure of that kind before a launch.",
+      en: "check in person",
+      translation: "проверить на месте",
+      example: "I'll go upstairs and check in person.",
     },
     {
-      en: "I'm afraid I can't",
-      translation: "боюсь, я не могу",
-      example:
-        "I'm afraid I can't sign that off without a second opinion.",
+      en: "a temporary entrance",
+      translation: "временный вход",
+      example: "They're using the loading door as a temporary entrance.",
     },
     {
-      en: "to put it another way",
-      translation: "иначе говоря",
-      example:
-        "The plan is risky — or, to put it another way, it could cost us the account.",
+      en: "put up a sign",
+      translation: "повесить табличку",
+      example: "We should put up a sign near the gate.",
     },
     {
-      en: "where I'd push back is",
-      translation: "где я бы возразил",
-      example:
-        "Where I'd push back is the assumption that the client will wait.",
+      en: "keep people posted",
+      translation: "держать людей в курсе",
+      example: "I'll keep people posted if the start time changes.",
     },
   ],
   dialogue: {
-    setting: "A planning meeting, two colleagues and a launch date that cannot hold",
+    setting: "Lia and Omar are at a bike workshop front desk, preparing an update before the evening session.",
     lines: [
       {
-        speaker: "Elena",
-        text: "I want to launch on the fifteenth and fix whatever breaks afterwards.",
+        speaker: "Lia",
+        text: "Did you get hold of Rosa about the side door?",
       },
       {
-        speaker: "Mark",
-        text: "I see your point, but I would rather not ship something we are ashamed of.",
+        speaker: "Omar",
+        text: "Yes, at 5:40. Rosa said the side door was still locked.",
       },
       {
-        speaker: "Elena",
-        text: "That is a fair point, except the client has already announced the date.",
+        speaker: "Lia",
+        text: "Did she have any idea why?",
       },
       {
-        speaker: "Mark",
-        text: "To be fair, they announced it before they had seen the testing report.",
+        speaker: "Omar",
+        text: "Rosa said the keypad might be faulty.",
       },
       {
-        speaker: "Elena",
-        text: "Fine. Let me play devil's advocate then. If we delay, who tells them?",
+        speaker: "Lia",
+        text: "I'll check in person at six. Can we use the main door as a temporary entrance?",
       },
       {
-        speaker: "Mark",
-        text: "Where I'd push back is the idea that a delay is the bigger risk.",
+        speaker: "Omar",
+        text: "Yes, as far as I know. I'll put up a sign at the side door.",
       },
       {
-        speaker: "Elena",
-        text: "Not only would we lose the announcement, we would also look like we cannot cope with pressure.",
+        speaker: "Lia",
+        text: "Good. I'll tell tonight's group to use the main door and keep people posted.",
       },
       {
-        speaker: "Mark",
-        text: "That said, offer them the fifteenth for the beta, or to put it another way, a version nobody pays for yet.",
+        speaker: "Omar",
+        text: "Include the time of Rosa's report. Someone may already be on their way.",
       },
     ],
   },
   grammar: {
-    name: "Inversion with negative adverbials",
-    rule: "When a sentence opens with a negative adverbial — not only, never, rarely, under no circumstances, no sooner — the subject and auxiliary swap, as in a question. The structure adds force, so it belongs to a deliberate argument, not to a neutral report.",
+    name: "Reported speech with clear attribution",
+    rule: "Use said plus a clause to attribute a report, backshift is or are when looking back at the situation as it was reported, and keep might when the source offered a possibility.",
     examples: [
       {
-        correct:
-          "Not only did we miss the deadline, but we also paid for the reprint.",
-        wrong: "Not only we missed the deadline, but we also paid for the reprint.",
-        note: "Not only at the front forces did we, exactly as a question would.",
+        correct: "Rosa said the side door was still locked.",
+        note: "With “was,” you report the status at the time of Rosa's message.",
       },
       {
-        correct:
-          "Under no circumstances should we promise a date we cannot hold.",
-        note: "The fronted negative phrase pulls should before the subject.",
-      },
-      {
-        correct:
-          "No sooner had she sent the email than the client called back.",
-        note: "The past perfect inverts as had she, and no sooner pairs with than, not when.",
+        correct: "Rosa said the keypad might be faulty.",
+        note: "With “might,” you preserve Rosa's uncertainty about the cause.",
       },
     ],
   },
   pronunciation: {
-    name: "Weak forms, and stress that carries the argument",
-    guidance:
-      "Russian speakers give can, was, for and of their full value and stress every word fairly evenly, which makes a polite disagreement sound like a list of demands. Squeeze the grammar words into a schwa and put the weight on the one word that carries the point.",
+    guidance: "Say each pair, then give the source or the modal a clear beat when it is the new information your listener needs.",
     contrasts: [
       {
-        target: "I can promise that",
-        contrast: "I can't promise that",
-        note: "The negative is carried by the vowel and the final t, not by extra volume; both need can as a short weak form.",
+        target: "might",
+        contrast: "my",
+        note: "Finish “might” with /t/ when you say it on its own.",
       },
       {
-        target: "It was a fair point",
-        contrast: "It WAS a fair point",
-        note: "Weak was is almost invisible; stressing it is how English says the opposite is now true.",
+        target: "latch",
+        contrast: "lash",
+        note: "End “latch” with a “ch” sound, with a brief closure before the release.",
       },
       {
-        target: "wait for the report",
-        contrast: "wait FOR the report",
-        note: "For reduces to a schwa before a consonant; stressing it points at the purpose, not the object.",
+        target: "still LOCKED",
+        contrast: "STILL locked",
+        note: "Stress “locked” to highlight the condition and “still” to underline that it has persisted.",
       },
     ],
   },
   exercises: [
     {
       kind: "gap",
-      prompt: "Not only ___ we miss the deadline, but we also paid for the reprint.",
-      answer: "did",
-      hint: "invert the auxiliary, as in a question",
+      prompt: "Complete the report with might be or was. “The latch might be bent.” — Rosa said the latch ___ bent.",
+      example: {
+        item: "Complete with might be or was. “The exit is blocked.” — Rosa said the exit ___ blocked.",
+        answer: "was",
+        why: "You are relaying the status Rosa gave at the time she spoke.",
+      },
+      hint: "Check whether Rosa gave a condition or floated a possibility.",
+      answer: "might be",
     },
     {
       kind: "choice",
-      prompt: "Which reply refuses cleanly without sounding harsh?",
+      prompt: "At 5:40 Rosa texted, “The keypad might be faulty.” Choose the update that gives the source, the time, and the same degree of certainty.",
+      example: {
+        item: "Omar texts, “The latch might be bent.” Choose “Omar said the latch was bent” or “Omar said the latch might be bent.”",
+        answer: "Omar said the latch might be bent.",
+        why: "This report keeps Omar's name and his uncertainty.",
+      },
+      hint: "A confirmed fault and a possible fault are different claims.",
       options: [
-        "No. That is impossible.",
-        "I'm afraid I can't sign that off without a second opinion.",
-        "You are wrong, and you know it.",
-        "Do it again properly.",
+        "At 5:40, Rosa said the keypad was faulty.",
+        "The keypad might be faulty. Somebody mentioned it at 5:40.",
+        "At 5:40, Rosa said the keypad might be faulty.",
+        "At 5:40, Rosa said the latch might be bent.",
       ],
-      answer: 1,
+      answer: 2,
     },
     {
       kind: "match",
-      prompt: "Match each blunt line to the version you could say in a meeting.",
+      prompt: "Match each phrase to its job in an update. The phrases are “Rosa said,” “might be faulty,” “was still locked at 5:40,” and “I'll check at six.” The labels are “next action,” “source,” “reported status at a specific time,” and “possible cause.”",
+      example: {
+        item: "As far as I know, the main entrance is open.",
+        answer: "limit on what you know",
+        why: "You show that the claim goes only as far as your current information.",
+      },
+      hint: "Find the phrase that names a person and the one that makes a promise.",
       pairs: [
-        ["You are wrong.", "I see your point, but I read it differently."],
-        ["No.", "I'm afraid I can't agree to that today."],
-        ["This plan will fail.", "Where I'd push back is the timeline."],
-        ["Lower the price.", "I wonder whether the price is the real issue."],
+        ["Rosa said", "source"],
+        ["might be faulty", "possible cause"],
+        ["was still locked at 5:40", "reported status at a specific time"],
+        ["I'll check at six", "next action"],
       ],
     },
     {
       kind: "transform",
-      prompt:
-        "Begin with the negative adverbial: We rarely see a shift in tone like that.",
-      answer: "Rarely do we see a shift in tone like that.",
+      prompt: "Report Rosa's earlier words “The spare keys are upstairs.” Begin “Rosa said that” and backshift the verb.",
+      example: {
+        item: "Rosa said, “The main entrance is open.” Begin “Rosa said that” and backshift.",
+        answer: "Rosa said that the main entrance was open.",
+        why: "“Was” locates the reported condition at the time of Rosa's message.",
+      },
+      hint: "Keep the plural subject and the place.",
+      answer: "Rosa said that the spare keys were upstairs.",
     },
   ],
   production: {
-    instruction:
-      "Role play: your manager wants to promise a launch date you think is unsafe. Argue for a delay without damaging the relationship.",
-    writtenInstruction:
-      "Your manager wants to promise a launch date you think is unsafe. Write your reply arguing for a delay without damaging the relationship.",
+    instruction: "Give me the update you'd send to members on their way in. Include Rosa's 5:40 message, the plan to use the main door, and your six o'clock check.",
+    writtenInstruction: "Write a group message for members on their way to the workshop. Use Rosa's 5:40 report, direct people to the main door, and say that you'll check the side door at six.",
     requirements: [
-      "Concede one real point before you disagree, using that said or a fair point.",
-      "Use one inversion with a negative adverbial for your strongest sentence.",
-      "Refuse one thing cleanly with I'm afraid I can't, then offer an alternative.",
+      "Attribute both Rosa's reported status and the possible cause.",
+      "Give members a route they can act on now.",
+      "Say when you'll check the door in person and promise an update.",
     ],
-    model:
-      "I see your point, and to be fair, the client has been waiting since spring. That said, not only would we ship something half-tested, but we would also be the team that promised twice. I'm afraid I can't sign off on the fifteenth. Where I'd push back is the assumption that the announcement matters more than the product, so what if we offer them a beta on the fifteenth and the full launch a fortnight later? To put it another way, we lose two weeks of noise, not the account.",
+    model: "Quick update for anyone heading to the workshop. At 5:40, Rosa said the side door was still locked. She said the keypad might be faulty. Please use the main door for tonight's session and allow a few extra minutes if you usually come in round the side. I'll check the side door in person at six and post an update here after I've tried it myself.",
   },
   wrapUp: {
-    achieved:
-      "The student can concede a point, disagree, and refuse something all in one turn, with inversion used once for force rather than decoration.",
-    nextStep:
-      "Set the worksheet, plus a voice note of the role play, sixty seconds, so the tone can be checked without the pressure of the call.",
+    achieved: "You can relay an earlier report, keep a possible cause tentative, and give people an action they can take.",
+    nextStep: "Try combining two accounts from different times into an update that labels each source.",
     watchFor: [
-      "Bare refusals that arrive without any hedge: No, That is impossible, You are wrong.",
-      "Inversion attempted without the auxiliary, as in Not only we missed the deadline.",
-      "Reflexive overuse such as I feel myself confident, which turns up again under pressure.",
+      "Name the source where you relay information you received.",
+      "Keep “might” when you pass on a possible explanation.",
+      "Give a time for your next check when people are waiting on it.",
+    ],
+    selfCheck: [
+      "Can you underline the source and time of the door report in your update?",
+      "Can you circle the modal that keeps the cause open and check it against Rosa's line?",
+      "Can you find one action for members and one promised check in your message?",
     ],
   },
   playbook: {
-    opening:
-      "Good to meet you. We have twenty minutes and no warm-up, so I'll start with the one thing this level is actually about: you already have the grammar to disagree in English; what you don't have yet is a version of it that doesn't cost you the room. By the end of the call you'll be able to push back on a colleague's decision and keep them on your side. To make that concrete, I need one real example from you, so let's start there rather than with a textbook.",
-    closing:
-      "That's the twenty minutes. What you've just done is the hard part of B2 — you conceded a point and still made your own land, which is a different skill from knowing the grammar. For next week I'd like a sixty-second voice note of the same role play, sent to me before we meet, and I'll listen for the two things we flagged today. I'll also send the worksheet with the answer key so you can check the inversions yourself. If that pace suits you, the natural next step is booking the regular slot and we'll work from here.",
-    correction:
-      "Correct in the moment only two things: a bare refusal that arrives with no hedge, and an inversion that drops the auxiliary. Everything else goes on paper and comes back once, at the end, as a list of four or five lines — no mid-sentence interruption during the role play, because fluency under pressure is the point of the exercise. Leave accent, article slips, and any lingering reflexive verbs alone today; they are not what the lesson is selling.",
+    opening: "In twenty minutes, you'll give a workshop update people can act on, even while you're still checking what happened.",
+    closing: "You gave people a route and showed where the report came from. The phrase that still needs attention is “might be,” because removing it changes the claim. Next, you'll combine two reports without losing either source.",
+    correction: "I'll stop a drill if you drop the source, lose “might,” or miss the requested backshift. In the update, I'll let you finish and then replay one line whose wording changes the strength of the claim. I'll let minor article and preposition slips pass when the route is clear.",
     onScreen: [
-      "The nine hedging and pushback chunks, visible but not grouped, so the student does the sorting.",
-      "The dialogue between Elena and Mark, both parts, at normal readable size.",
-      "One sentence under the heading Inversion: Not only did we miss the deadline, but we also paid for it.",
-      "The production prompt, so the role play has something to point at.",
+      "Lesson objective",
+      "The labels “source,” “possible cause,” and “next action”",
+      "Two door labels, “side door” and “main door”",
     ],
   },
 };

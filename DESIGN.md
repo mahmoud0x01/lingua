@@ -135,10 +135,16 @@ Exports are A4 `jspdf` documents (`src/lib/curriculum/pdf/render.ts:15`). Two
 constraints are silent failures, not errors, so they are recorded here:
 
 1. **Unmapped glyphs vanish.** Roboto's cmap holds 896 codepoints and has no
-   `✓` U+2713, `✗` U+2717, `↘` U+2198 or `↗` U+2197. `jspdf` drops an unmapped
-   glyph without complaint and leaves a blank gap. Marks are therefore drawn as
-   vector strokes by `drawMark()` (`render.ts:162-179`), and lessons use no
-   arrows and no IPA. Adding either to lesson copy breaks the PDF with no error.
+   `✓` U+2713, `✗` U+2717, arrows, or IPA extension characters such as `ʃ`
+   U+0283. `jspdf` drops an unmapped glyph without complaint and leaves a blank
+   gap — and reading the finished PDF back cannot see it, because the dropped
+   character never appears in the extracted text. So `render.test.ts` walks
+   every string in every `ExportDoc` and fails on any codepoint missing from
+   the bundled font's cmap; marks and checkboxes are vector strokes and rects
+   (`drawMark`, `drawChecklist`), never glyphs. Authored inline `**phrase**`
+   emphasis is rendered as Roboto Bold spans in the PDF (`wrapInline`,
+   `drawInlineLine`) and as `<RichText>` in `LessonSheet`, never printed as
+   asterisks; no other Markdown is supported.
 2. **The font must be static TTF.** `jspdf`'s built-in Helvetica is WinAnsi-only
    and silently corrupts Cyrillic, so Identity-H with `addFileToVFS`/`addFont`
    is the only correct path. `jspdf` embeds TTF only — no CFF/OTTO, no variable
@@ -160,57 +166,67 @@ straight to `jsPDF` would fork the typography the first time either changed.
 The split is by **audience, not by content**. All three read the same
 `TrialLesson`; what differs is which fields each builder is allowed to print:
 
-| Document | Reader | Stage fields it may print | Answers |
+| Document | Reader | What it may print | Answers |
 |---|---|---|---|
-| Student handout | the learner, alone | `objective`, `studentTask`, `practice` items, `practice.example` | key at the back only |
+| Student handout | the learner, alone | learner-authored fields only: `objective`, `stage.objective`, `studentTask`, the stage practice example and its items, each exercise's example, `selfCheck` | key at the back only |
 | Tutor script | the tutor, no screen | `say`, `ask`, `ifStuck`, `explain`, `practice` + answers | inline, beside each item |
 | Homework | the learner, after the call | none of the script | none at all |
 
-The student handout's stage fields are exactly the learner-authored ones. No
-field falls back to a tutor note: `stage.teacher` ("Model the form on the
-board") and `stage.student` ("Answers freely") are third-person notes about the
-activity, and printing one under a learner heading is the leak, not a graceful
-degradation. A level that has not been authored yet prints no stage briefs at
-all rather than printing the tutor's side. The stage's drill uses `studentTask`
-as its instruction for the same reason — `script.practice.instruction` is spoken
-("I ask a question, you answer out loud").
+The student handout's stage content is exactly the learner-authored fields. The
+old third-person `teacher` / `student` stage notes were removed from the schema,
+so there is no tutor field left to fall back to: a stage with no learner field
+still omits its drill rather than borrowing `script.practice.instruction`
+("I ask a question, you answer out loud"), and a lesson with no learner fields
+omits the "Work through the lesson" section entirely. The graceful-degradation
+tests in `blocks.test.ts` cover both cases.
 
 This is the correction that mattered. The document users called "material" was
 the tutor's run-sheet with an answer key on it, and the tutor's speakable layer
 had **zero** hits in either the builders or the renderer — so the printed
-handout carried section titles, teacher directives ("write two or three sentences
+handout carried section titles, tutor directives ("write two or three sentences
 on the board") and answers, and taught nothing. A learner reading it alone met
 its first worked example at the moment it was solved for them.
 
 The rule that keeps the two apart is asserted rather than trusted:
 `blocks.test.ts` and `document.test.ts` search the student document's serialised
 blocks for every tutor-voiced field — `say`, `ask`, `ifStuck`, each `explain`
-point, `practice.instruction`, `teacher` and `student` — and fail if any
-appears. A field being tutor-voiced is not a style preference here — it is a
-leak, and the test is what makes it one.
+point and `practice.instruction` (`blocks.test.ts` also checks
+`practice.answers`) — and forbid any `script` block outright. All six authored
+lessons now carry every learner field, asserted by `lessons.test.ts`. A field
+being tutor-voiced is not a style preference here — it is a leak, and the test
+is what makes it one.
 
 Pagination obeys one rule worth stating: **decorations move the row, they are
 never clamped onto it.** A page break resets the cursor to `MARGIN.top`, and the
 vocab and stage rules are drawn 8pt above the first baseline. Clamping that
 offset back to `MARGIN.top` put the rule exactly on the baseline — a line struck
 through the first entry on page 2 of all six material sheets. Push the row down
-instead (`render.ts:98`, `render.ts:453`). Text extraction cannot see this and
-neither can the margin check, because both spaces are individually valid;
+instead (`drawVocabTable`, `drawStageBrief`). Text extraction cannot see this
+and neither can the margin check, because both spaces are individually valid;
 `render.test.ts` compares the two directly.
 
-The stage row has a second half of the same rule. Its cursor must advance past
-whichever column ended **last**, not the right-hand one: a stage name that wraps
-makes the left column taller, and advancing by the teacher note alone landed the
-next row's rule on the "N min" line (`render.ts:485`). The 20-minute cut is what
-exposed it — shorter teacher notes and longer stage names invert which column is
-tall. The rule-through-text assertion caught it on A2 and C1 page 1.
+The stage row applies the same rule to its own layout. `drawStageBrief` wraps a
+long stage name, so the objective begins below whichever ends lower: the wrapped
+name column or the numbered square. The rule above the stage is always pushed
+below the top margin after a page break, never clamped onto the line it would
+strike. The rule-through-text assertion is what proves it.
+
+Units are also kept together across a page break. `keepAt` / `fitsOnOnePage` in
+`renderPdf` measure a composite by drawing it on a scratch document, so the
+height comes from the same renderer that will draw it. The composites are: a
+learner stage (`stageBrief` + optional `workedExample` + `drill`), a
+`workedExample` + the following `exercise`, a `section` + `writing` block, a
+`section` + `note`, a `section` + `answers` (+ the following `note`), and a
+tutor script's Practice sub-block. A unit that fits nowhere but a page of its
+own moves there; a unit taller than a page is left to split naturally.
 
 The same headroom applies to the tutor script's practice answers. The arrow that
 joins a prompt to its answer is drawn 2.6pt **above** the baseline, so an item
 that lands first on a fresh page — where `reserve` hands back `y === MARGIN.top`
-— put the arrow inside the header band. It is reserved with 6pt of headroom and
-clamped the same way as a label (`drawAnsweredItems`). A vector decoration that
-rides above its text needs headroom exactly as a rule drawn above it does.
+— put the arrow inside the header band. `drawAnsweredItems` reserves 6pt of
+headroom and pushes the row down by it rather than clamping the arrow onto the
+line. A vector decoration that rides above its text needs headroom exactly as a
+rule drawn above it does.
 
 ## Empty states are intentional zeros
 

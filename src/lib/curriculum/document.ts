@@ -27,9 +27,8 @@ export type Block =
   | { type: "workedExample"; item: string; answer: string; why: string; label?: string }
   | { type: "drill"; instruction: string; items: string[] }
   // `objective` comes only from the learner-facing `stage.objective`. A stage
-  // that has not been authored yet prints its name and time and nothing else:
-  // falling back to the tutor's `stage.student` note puts third-person teacher
-  // text on the student's sheet under a heading that promises a goal.
+  // with no objective prints its name and time and nothing else: there is no
+  // tutor field to fall back to — the script is already excluded.
   | { type: "stageBrief"; index: number; name: string; minutes: number; objective?: string }
   | { type: "checklist"; items: string[] }
   | {
@@ -58,7 +57,7 @@ export type Block =
   | { type: "answers"; entries: string[] }
   | {
       type: "pronunciation";
-      name: string;
+      name?: string;
       guidance: string;
       contrasts: { target: string; contrast: string; note: string }[];
     }
@@ -134,9 +133,10 @@ function openingBlocks(lesson: TrialLesson): Block[] {
  * The student handout: what the tutor sends before the call.
  *
  * Written from the learner's point of view, so nothing here may be tutor voice.
- * Every string printed is either authored for this audience — `stage.objective`,
- * `stage.studentTask`, the worked examples, `selfCheck` — or neutral teaching
- * content the lesson already carries (vocab, dialogue, grammar, exercises).
+ * Every string printed is either authored for this audience — `lesson.objective`,
+ * `stage.objective`, `stage.studentTask`, the worked examples, `selfCheck` — or
+ * neutral teaching content the lesson already carries (vocab, dialogue, grammar,
+ * exercises).
  * The stage script is excluded entirely: its `say`, `ask`, `ifStuck`,
  * `practice.instruction` and `practice.answers` are spoken by a tutor, and an
  * instruction that only makes sense with a person speaking it is worse than
@@ -194,10 +194,10 @@ export function buildStudentLessonDocument(lesson: TrialLesson): ExportDoc {
 
   // Only stages that carry a learner-facing field print anything, and the
   // section exists only when at least one does. Every other stage field is
-  // tutor voice (`stage.teacher`, `stage.student`, `script.practice.instruction`
-  // — "I ask a short question, you answer out loud"), and putting it here is
-  // the leak this document exists to avoid. Until a level is authored the
-  // section is absent rather than empty.
+  // tutor voice (`script.say`, `script.ask`, `script.ifStuck`,
+  // `script.practice.instruction` — "I ask a short question, you answer out
+  // loud"), and putting it here is the leak this document exists to avoid.
+  // A lesson with no learner fields gets no section rather than an empty one.
   const staged = lesson.stages
     .map((stage, index) => ({ stage, index }))
     .filter(({ stage }) => Boolean(stage.objective || stage.studentTask));
@@ -300,8 +300,8 @@ export function buildTutorScriptDocument(lesson: TrialLesson): ExportDoc {
       index: index + 1,
       name: stage.name,
       minutes: stage.minutes,
-      // The goal, never `stage.teacher`: "Model the form on the board" is an
-      // instruction, not an objective, and the script below already says it.
+      // The learner-facing goal, so the tutor sees what the stage is for before
+      // the words. What the tutor says and does is the script below, not this.
       ...(stage.objective ? { objective: stage.objective } : {}),
     });
     blocks.push({

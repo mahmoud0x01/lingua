@@ -174,13 +174,43 @@ describe("trial lesson library", () => {
       for (const stage of lesson.stages) {
         expect(stage.name.trim().length).toBeGreaterThan(0);
         expect(stage.minutes).toBeGreaterThan(0);
-        expect(stage.teacher.trim().length).toBeGreaterThan(10);
-        expect(stage.student.trim().length).toBeGreaterThan(5);
+        expect(stage.objective?.trim().length ?? 0, `objective: ${stage.name}`).toBeGreaterThan(20);
+        expect(stage.studentTask?.trim().length ?? 0, `studentTask: ${stage.name}`).toBeGreaterThan(
+          20,
+        );
+      }
+    });
+
+    it("carries the learner layer: objectives, solo tasks, worked examples and self-check", () => {
+      expect(lesson.objective?.trim().length ?? 0, "lesson objective").toBeGreaterThan(20);
+      for (const stage of lesson.stages) {
+        const example = stage.script.practice.example;
+        expect(example, `practice example: ${stage.name}`).toBeDefined();
+        if (!example) continue;
+        expect(example.item.trim().length, `example item: ${stage.name}`).toBeGreaterThan(0);
+        expect(example.answer.trim().length, `example answer: ${stage.name}`).toBeGreaterThan(0);
+        expect(example.why.trim().length, `example why: ${stage.name}`).toBeGreaterThan(10);
+      }
+      for (const exercise of lesson.exercises) {
+        const example = exercise.example;
+        expect(example, `exercise example: ${exercise.kind}`).toBeDefined();
+        if (!example) continue;
+        expect(example.item.trim().length).toBeGreaterThan(0);
+        expect(example.answer.trim().length).toBeGreaterThan(0);
+        expect(example.why.trim().length).toBeGreaterThan(10);
+        expect(exercise.hint?.trim().length ?? 0, `hint: ${exercise.kind}`).toBeGreaterThan(0);
+      }
+      const check = lesson.wrapUp.selfCheck;
+      expect(check?.length, "selfCheck").toBeGreaterThanOrEqual(3);
+      expect(check?.length, "selfCheck").toBeLessThanOrEqual(4);
+      for (const question of check ?? []) {
+        expect(question.toLowerCase().startsWith("can you "), `selfCheck: ${question}`).toBe(true);
+        expect(question.trim().endsWith("?")).toBe(true);
       }
     });
 
     it("gives every stage something the tutor can actually say out loud", () => {
-      // `teacher` describes the activity; it is not speakable with a student
+      // A stage plan describes the activity; it is not speakable with a student
       // listening. The whole trial-call playbook rests on this layer, so a
       // missing or lazy script is a silent regression to an unusable sheet.
       for (const stage of lesson.stages) {
@@ -276,7 +306,10 @@ describe("trial lesson library", () => {
 
     it("targets a real pronunciation point with drillable contrasts", () => {
       if (!lesson.pronunciation) return;
-      expect(lesson.pronunciation.name.trim().length).toBeGreaterThan(0);
+      // `name` is optional: a point may be carried by its guidance alone.
+      if (lesson.pronunciation.name !== undefined) {
+        expect(lesson.pronunciation.name.trim().length).toBeGreaterThan(0);
+      }
       expect(lesson.pronunciation.guidance.trim().length).toBeGreaterThan(20);
       expect(lesson.pronunciation.contrasts.length).toBeGreaterThanOrEqual(3);
       for (const contrast of lesson.pronunciation.contrasts) {
@@ -351,6 +384,34 @@ describe("trial lesson library", () => {
       expect(homework.writing.sentenceCount).toBeGreaterThan(0);
       expect(homework.writing.support.length).toBeGreaterThan(0);
     });
+  });
+
+  it("keeps inline emphasis balanced across every authored string", () => {
+    // `**phrase**` is the only inline markup the renderers parse; a stray or
+    // unclosed marker would print literally in the PDF, and the glyph coverage
+    // check would never notice because `*` exists in Roboto. Walk the raw
+    // lesson rather than the rendered document so a marker in a tutor-only
+    // field (which the student PDF never prints) is caught too.
+    const texts: { where: string; text: string }[] = [];
+    const walk = (value: unknown, where: string): void => {
+      if (typeof value === "string") {
+        texts.push({ where, text: value });
+        return;
+      }
+      if (Array.isArray(value)) {
+        value.forEach((entry, index) => walk(entry, `${where}[${index}]`));
+        return;
+      }
+      if (value && typeof value === "object") {
+        for (const [key, entry] of Object.entries(value)) walk(entry, `${where}.${key}`);
+      }
+    };
+    for (const [level, lesson] of lessons) walk(lesson, level);
+
+    for (const { where, text } of texts) {
+      const leftover = text.replace(/\*\*[^*]+\*\*/g, "");
+      expect(leftover, `${where} has unbalanced emphasis: "${text}"`).not.toContain("*");
+    }
   });
 
   it("keeps the authoring standard describing the lesson that actually ships", () => {
