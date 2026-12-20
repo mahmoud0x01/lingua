@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { Dashboard } from "@/pages/Dashboard";
 import { Students } from "@/pages/Students";
@@ -9,7 +9,7 @@ import { Calendar } from "@/pages/Calendar";
 import { Payments } from "@/pages/Payments";
 import { Trials } from "@/pages/Trials";
 import { Materials } from "@/pages/Materials";
-import { Teach } from "@/pages/Teach";
+import { TrialPlaybook } from "@/pages/TrialPlaybook";
 import { StudyPlans } from "@/pages/StudyPlans";
 import { Analytics } from "@/pages/Analytics";
 import { Settings } from "@/pages/Settings";
@@ -17,6 +17,16 @@ import { Exam } from "@/pages/Exam";
 import { ExamResults } from "@/pages/ExamResults";
 
 const EXAM_ONLY = import.meta.env.VITE_EXAM_ONLY === "true";
+
+/**
+ * `/teach/:level` was the trial sheet's route before it was named for what it
+ * is. Bookmarks and links shared before the rename still point there, so they
+ * move across instead of 404ing. Trivial on purpose: no state, no effect.
+ */
+function LegacyTeachRedirect() {
+  const { level } = useParams<{ level: string }>();
+  return <Navigate to={`/trial/${level ?? ""}`} replace />;
+}
 
 export default function App() {
   useEffect(() => {
@@ -48,7 +58,8 @@ export default function App() {
         <Route path="payments" element={<Payments />} />
         <Route path="trials" element={<Trials />} />
         <Route path="materials" element={<Materials />} />
-        <Route path="teach/:level" element={<Teach />} />
+        <Route path="trial/:level" element={<TrialPlaybook />} />
+        <Route path="teach/:level" element={<LegacyTeachRedirect />} />
         <Route path="plans" element={<StudyPlans />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="exam-results" element={<ExamResults />} />

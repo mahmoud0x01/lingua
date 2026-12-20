@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CEFR_LEVELS } from "@/types";
 import type { CEFRLevel } from "@/types";
 import { TRIAL_LESSONS } from "../index";
-import { buildHomeworkDocument, buildLessonDocument } from "../document";
+import {
+  buildHomeworkDocument,
+  buildStudentLessonDocument,
+  buildTutorScriptDocument,
+} from "../document";
 import type { ExportDoc } from "../document";
 import type { TrialLesson } from "../types";
 import { extractPdf, fontCodepoints, normalise, withDiskFontFetch } from "./pdf-text";
@@ -32,7 +36,7 @@ const RIGHT_LIMIT = A4_WIDTH - MARGIN_RIGHT;
 const FOOTER_Y = 30;
 
 interface Rendered {
-  kind: "material" | "homework";
+  kind: "student" | "tutor" | "homework";
   doc: ExportDoc;
   pages: ExtractedPage[];
   fullText: string;
@@ -40,10 +44,26 @@ interface Rendered {
   bodyText: string;
 }
 
+const KINDS: Rendered["kind"][] = ["student", "tutor", "homework"];
+
 const rendered: Rendered[] = [];
 
+/**
+ * How many exercises the answer-leak test could actually judge. It skips the
+ * ones a text search cannot distinguish from the sheet's own teaching, and a
+ * skipped level must not read as a passing one — so the count is asserted
+ * library-wide at the bottom of this file.
+ */
+let checkedAnswers = 0;
+
+const BUILDERS: Record<Rendered["kind"], (lesson: TrialLesson) => ExportDoc> = {
+  student: buildStudentLessonDocument,
+  tutor: buildTutorScriptDocument,
+  homework: buildHomeworkDocument,
+};
+
 async function renderOne(lesson: TrialLesson, kind: Rendered["kind"]): Promise<Rendered> {
-  const doc = kind === "material" ? buildLessonDocument(lesson) : buildHomeworkDocument(lesson);
+  const doc = BUILDERS[kind](lesson);
   const blob = await renderPdf(doc);
   // A Blob, not an object URL: pdfjs takes the bytes directly.
   const pages = await extractPdf(blob);
@@ -78,8 +98,9 @@ beforeAll(async () => {
   await withDiskFontFetch(async () => {
     for (const level of CEFR_LEVELS) {
       const lesson = TRIAL_LESSONS[level];
-      rendered.push(await renderOne(lesson, "material"));
-      rendered.push(await renderOne(lesson, "homework"));
+      for (const kind of KINDS) {
+        rendered.push(await renderOne(lesson, kind));
+      }
     }
   });
 }, 120_000);
@@ -91,45 +112,69 @@ afterAll(() => {
 
 describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
   const lesson = TRIAL_LESSONS[level];
-  const material = () => rendered.find((r) => r.doc.meta.level === level && r.kind === "material")!;
-  const homework = () => rendered.find((r) => r.doc.meta.level === level && r.kind === "homework")!;
+  const forKind = (kind: Rendered["kind"]) =>
+    rendered.find((r) => r.doc.meta.level === level && r.kind === kind)!;
+  const all = () => KINDS.map(forKind);
+  const student = () => forKind("student");
+  const homework = () => forKind("homework");
 
   it("parses as a multi-page document", () => {
-    for (const result of [material(), homework()]) {
+    for (const result of all()) {
       expect(result.pages.length).toBeGreaterThanOrEqual(1);
     }
-    // The material export is the long one: teaching notes, dialogue, grammar,
-    // six exercises and a full answer key cannot fit one A4 page.
-    expect(material().pages.length).toBeGreaterThan(1);
+    // The student sheet is the long one: stages, dialogue, grammar, drills and a
+    // self-assessment cannot fit one A4 page.
+    expect(student().pages.length).toBeGreaterThan(1);
   });
 
-  it("holds the page contract: material 3, homework 2", () => {
-    // Page count is the one assertion that can see an orphaned trailing line.
-    // Every glyph is present, every run is inside the margins and nothing
-    // overlaps — yet C2's homework once pushed its closing note onto a third
-    // page by 5.6pt, leaving that page holding a single sentence. The overlap,
-    // margin and glyph checks all passed on that document, so only this pins
-    // the shape of the worksheet. A change that genuinely adds a page should
-    // update this contract deliberately, not silently.
-    //
-    // Retuned for the 20-minute trial: four exercises and nine words instead
-    // of six and thirteen. Both documents still span more than one page, which
-    // the assertion below keeps honest — a material sheet collapsing to a
-    // single page would mean the lesson lost its teaching notes, not that the
-    // layout improved.
-    for (const result of [material(), homework()]) {
-      const expected = result.kind === "material" ? 3 : 2;
-      expect(
-        result.pages.length,
-        `${result.doc.meta.level} ${result.kind} is ${result.pages.length} pages, expected ${expected}`,
-      ).toBe(expected);
+  it("holds the page contract", () => {
+    // A range, not a count. Content is still being added to these documents and
+    // an exact number would fail on every honest addition, which is how a page
+    // assertion gets deleted instead of fixed. The range still catches what the
+    // count was for — an orphaned trailing line — and the fill check below
+    // catches a page holding one sentence, which a range alone cannot see.
+    for (const result of all()) {
+      const message = `${result.doc.meta.level} ${result.kind} is ${result.pages.length} pages`;
+      expect(result.pages.length, message).toBeGreaterThanOrEqual(2);
+      if (result.kind === "student") {
+        expect(result.pages.length, message).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it("fills every page it starts", () => {
+    // An orphaned line is a page whose content stops just under the top margin
+    // and whose last line is a page further down. What catches it is the
+    // *extent* of the content on the page: the distance from its first baseline
+    // to its last, in pdfjs's bottom-up coordinates. (Measuring from the bottom
+    // margin up to the topmost baseline — the first version of this test —
+    // reads ~730pt for any page that starts at the top, so a page holding one
+    // line passed at full marks.)
+    const MIN_EXTENT = A4_HEIGHT * 0.15;
+    for (const result of all()) {
+      result.pages.forEach((page, index) => {
+        const bodyYs = page.ys.filter((y) => Number.isFinite(y) && Math.abs(y - FOOTER_Y) >= 2);
+        expect(bodyYs.length, `${result.doc.meta.level} ${result.kind} p${index + 1} has no text`).toBeGreaterThan(1);
+        const extent = Math.max(...bodyYs) - Math.min(...bodyYs);
+        expect(
+          extent,
+          `${result.doc.meta.level} ${result.kind} p${index + 1} fills only ${extent.toFixed(0)}pt of ${A4_HEIGHT.toFixed(0)}`,
+        ).toBeGreaterThan(MIN_EXTENT);
+      });
     }
   });
 
   it("keeps every Russian gloss verbatim", () => {
     const glosses = lesson.vocab.map((item) => normalise(item.translation));
     expect(glosses.length).toBeGreaterThan(0);
-    for (const result of [material(), homework()]) {
+    // Only the documents that actually print the vocabulary table. The tutor
+    // script is the playbook on paper and carries no vocab block, so asking it
+    // for a Cyrillic gloss asserts something the document never claimed to
+    // contain — and the honest fix for that is to scope the assertion, not to
+    // staple a table onto the tutor's script.
+    const withVocab = all().filter((result) => result.doc.blocks.some((block) => block.type === "vocabTable"));
+    expect(withVocab.length, `${level} prints no vocabulary table anywhere`).toBeGreaterThan(0);
+    for (const result of withVocab) {
       for (const gloss of glosses) {
         expect(result.fullText, `${level} ${result.kind} lost gloss "${gloss}"`).toContain(gloss);
       }
@@ -159,10 +204,10 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
         for (const item of Object.values(value)) walk(item);
       }
     };
-    for (const block of material().doc.blocks) walk(block);
+    for (const block of student().doc.blocks) walk(block);
 
     for (const candidate of candidates) {
-      expect(material().bodyText, `lost punctuation in "${candidate}"`).toContain(candidate);
+      expect(student().bodyText, `lost punctuation in "${candidate}"`).toContain(candidate);
     }
     // Non-vacuity is asserted across the whole library rather than per level:
     // not every lesson uses an em dash in this particular block, but the
@@ -172,7 +217,7 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
   });
 
   it("emits no replacement characters or control runs", () => {
-    for (const result of [material(), homework()]) {
+    for (const result of all()) {
       expect(result.fullText).not.toContain("\uFFFD");
       // Codepoints rather than a regex literal: a control-character class in a
       // regex trips the linter, and this is clearer about what counts.
@@ -189,7 +234,7 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
   });
 
   it("never produces a blank page", () => {
-    for (const result of [material(), homework()]) {
+    for (const result of all()) {
       result.pages.forEach((page, index) => {
         expect(page.text.length, `${level} ${result.kind} page ${index + 1} is blank`).toBeGreaterThan(0);
       });
@@ -197,7 +242,7 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
   });
 
   it("keeps the footer and page number on every page", () => {
-    for (const result of [material(), homework()]) {
+    for (const result of all()) {
       const expectedTitle = normalise(result.doc.meta.lessonTitle);
       result.pages.forEach((page, index) => {
         const footerItems = page.items.filter(
@@ -210,6 +255,54 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
         );
       });
     }
+  });
+
+  it("never shows a worked exercise answer before the answer key", () => {
+    // The student sheet is printed and handed over: an answer printed beside its
+    // own prompt turns the exercise into a copying task.
+    //
+    // Only some exercises can be judged at the text level. A `match` answer is a
+    // *pairing*, and both halves of every pair are printed in the dialogue the
+    // exercise is built from, so searching for those strings finds the teaching.
+    // A `gap` answer is usually one preposition that appears everywhere on the
+    // sheet. What is left is the case that actually leaks: a `transform` or
+    // `gap` answer that is a specific string the sheet never otherwise gives —
+    // so it is the only kind this test can call a leak without guessing.
+    const taught = normalise(
+      [
+        ...lesson.vocab.flatMap((item) => [item.en, item.translation, item.example]),
+        ...lesson.dialogue.lines.map((line) => line.text),
+        lesson.grammar.rule,
+        ...lesson.grammar.examples.flatMap((example) => [example.correct, example.wrong ?? "", example.note]),
+      ].join(" "),
+    ).toLowerCase();
+
+    const keyPage = student().pages.findIndex((page) => normalise(page.text).toUpperCase().includes("ANSWER KEY"));
+    expect(keyPage, `${level} student sheet has no answer key`).toBeGreaterThanOrEqual(0);
+    const before = normalise(
+      student()
+        .pages.slice(0, keyPage)
+        .map((page) => page.text)
+        .join(" "),
+    ).toLowerCase();
+
+    const leaks: string[] = [];
+    for (const exercise of lesson.exercises) {
+      if (exercise.kind !== "gap" && exercise.kind !== "transform") continue;
+      const answer = normalise(exercise.answer).toLowerCase();
+      // A one-word answer cannot be distinguished from the language it is made
+      // of; a prompt that already contains its own answer is a rewriting task,
+      // not a leak.
+      if (answer.length < 8) continue;
+      if (taught.includes(answer)) continue;
+      if (normalise(exercise.prompt).toLowerCase().includes(answer)) continue;
+      // A worked example printed deliberately above this exercise may restate
+      // its answer: it is the solved model, not the key.
+      if (exercise.example && normalise(exercise.example.answer).toLowerCase() === answer) continue;
+      checkedAnswers += 1;
+      if (before.includes(answer)) leaks.push(`"${exercise.answer}"`);
+    }
+    expect(leaks, `${level} prints these answers before the key: ${leaks.join("; ")}`).toEqual([]);
   });
 
   it("never leaks an answer into the homework", () => {
@@ -316,7 +409,10 @@ describe("PDF layout findings", () => {
         }
       });
     }
-    expect(findings.filter((f) => f.includes("material") || f.includes("homework")).slice(0, 10)).toEqual([]);
+    // Every document kind is checked: the kinds are `student`, `tutor` and
+    // `homework`, and the old filter named a retired `material` kind, which
+    // silently dropped every finding on the student sheet.
+    expect(findings.slice(0, 10)).toEqual([]);
   });
 
   it("keeps content inside the printable area", () => {
@@ -463,5 +559,13 @@ describe("PDF layout findings", () => {
       [...missing.entries()].slice(0, 10),
       `font cannot draw: ${[...missing.entries()].map(([cp, where]) => `${cp} from ${where}`).join("; ")}`,
     ).toEqual([]);
+  });
+
+  it("judges at least one exercise answer across the library", () => {
+    // The leak test skips what a text search cannot tell from the teaching, so
+    // its silence has to be earned: if every level's answers became too short or
+    // too well covered by the dialogue to check, it would pass while checking
+    // nothing at all.
+    expect(checkedAnswers).toBeGreaterThan(0);
   });
 });

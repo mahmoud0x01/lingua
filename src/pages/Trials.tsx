@@ -461,9 +461,11 @@ function LessonPreview({ level }: { level: CEFRLevel }) {
   const lesson = lessonFor(level);
   return (
     <div className="mt-2 rounded-[10px] border border-ink/8 bg-white/60 px-2.5 py-2">
+      {/* Student-facing: `/materials` is the copy the student gets, not a plan. */}
       <Link
         to={`/materials?level=${level}`}
-        title={`Open the ${level} materials`}
+        title={`Open the student-facing ${level} material`}
+        aria-label={`Open the student-facing ${level} material: ${lesson.title}`}
         className="block truncate text-left text-[11.5px] font-semibold text-ink transition hover:text-brand"
       >
         {lesson.title}
@@ -475,12 +477,12 @@ function LessonPreview({ level }: { level: CEFRLevel }) {
       {/* The reason a level gets assigned at all: one click to the lesson, so a
           trial call can be taught from this screen instead of via a PDF. */}
       <Link
-        to={`/teach/${level}`}
-        title={`Open the ${level} lesson to teach now`}
+        to={`/trial/${level}`}
+        title="your tutor sheet for this trial"
         className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-full bg-[#e65f2b1f] px-2 py-1 text-[11px] font-semibold text-brand transition hover:bg-[#e65f2b2e] active:scale-[0.98]"
       >
         <PlayCircle className="size-3" aria-hidden="true" />
-        Teach this lesson
+        Open playbook
       </Link>
     </div>
   );

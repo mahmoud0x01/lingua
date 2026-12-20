@@ -17,9 +17,9 @@ const LEVEL_SET = new Set<string>(CEFR_LEVELS);
  * first. The PDF is still one click away for the student's copy.
  *
  * The level comes from the URL, so an unknown or missing value must bounce
- * rather than throw — a hand-typed `/teach/Z9` is a routing miss, not a crash.
+ * rather than throw — a hand-typed `/trial/Z9` is a routing miss, not a crash.
  */
-export function Teach() {
+export function TrialPlaybook() {
   const { level } = useParams<{ level: string }>();
   if (!level || !LEVEL_SET.has(level)) return <Navigate to="/trials" replace />;
 
@@ -35,6 +35,14 @@ export function Teach() {
         </Link>
         <ExportButtons level={cefr} />
       </div>
+
+      {/* The sheet's own header prints "<LEVEL> · trial lesson", which names
+          the kind but not what makes it different from a paid lesson. When
+          40-minute plan lessons ship, this line is what separates the sample
+          from the lesson the student pays for. */}
+      <p className="text-[13px] leading-snug text-ink/60">
+        20-minute trial · the sample, not the paid lesson
+      </p>
 
       <LessonSheet lesson={lesson} level={cefr} />
     </div>

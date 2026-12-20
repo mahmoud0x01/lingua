@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ClipboardCheck,
   ExternalLink,
@@ -29,6 +29,7 @@ import {
   IconTile,
   ProgressRing,
   StatusPill,
+  buttonClass,
 } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -271,7 +272,7 @@ export function Materials() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold text-ink/60">
-                    Showing the {CEFR_META[levelFilter].name} showcase lesson
+                    Trial lesson · {levelFilter} · {levelLesson.durationMin} minutes
                   </p>
                   <h3 className="mt-0.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
                     <GraduationCap className="size-4 text-ink/45" aria-hidden="true" />
@@ -289,6 +290,15 @@ export function Materials() {
                   Clear level
                 </Button>
                 <ExportButtons level={levelFilter} />
+                {/* The sheet below is the tutor's copy of the same trial lesson;
+                    ghost keeps it secondary to the export controls. */}
+                <Link
+                  to={`/trial/${levelFilter}`}
+                  title="the tutor's own sheet for this trial"
+                  className={buttonClass("ghost", "sm")}
+                >
+                  Open tutor playbook
+                </Link>
               </div>
             </div>
           </Card>

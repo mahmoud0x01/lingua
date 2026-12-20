@@ -149,14 +149,45 @@ constraints are silent failures, not errors, so they are recorded here:
 
 Document text stays selectable: nothing in the renderer rasterises.
 
-## One renderer, two documents
+## One renderer, three audiences
 
-Lesson material and homework are the same block tree (`src/lib/curriculum/document.ts:6-17,95,213`)
-drawn by one renderer through a single `switch` (`render.ts:591-648`) and one
-download path (`render.ts:708`). The tutor's sheet and the student's worksheet
-cannot drift into different layouts, and a layout fix lands in both at once.
-Rendering each document straight to `jsPDF` would fork the typography the first
-time either changed.
+The student handout, the tutor script and the homework are the same block tree
+(`src/lib/curriculum/document.ts`) drawn by one renderer through a single
+`switch` and one download path (`render.ts`). They cannot drift into different
+layouts, and a layout fix lands in all three at once. Rendering each document
+straight to `jsPDF` would fork the typography the first time either changed.
+
+The split is by **audience, not by content**. All three read the same
+`TrialLesson`; what differs is which fields each builder is allowed to print:
+
+| Document | Reader | Stage fields it may print | Answers |
+|---|---|---|---|
+| Student handout | the learner, alone | `objective`, `studentTask`, `practice` items, `practice.example` | key at the back only |
+| Tutor script | the tutor, no screen | `say`, `ask`, `ifStuck`, `explain`, `practice` + answers | inline, beside each item |
+| Homework | the learner, after the call | none of the script | none at all |
+
+The student handout's stage fields are exactly the learner-authored ones. No
+field falls back to a tutor note: `stage.teacher` ("Model the form on the
+board") and `stage.student` ("Answers freely") are third-person notes about the
+activity, and printing one under a learner heading is the leak, not a graceful
+degradation. A level that has not been authored yet prints no stage briefs at
+all rather than printing the tutor's side. The stage's drill uses `studentTask`
+as its instruction for the same reason — `script.practice.instruction` is spoken
+("I ask a question, you answer out loud").
+
+This is the correction that mattered. The document users called "material" was
+the tutor's run-sheet with an answer key on it, and the tutor's speakable layer
+had **zero** hits in either the builders or the renderer — so the printed
+handout carried section titles, teacher directives ("write two or three sentences
+on the board") and answers, and taught nothing. A learner reading it alone met
+its first worked example at the moment it was solved for them.
+
+The rule that keeps the two apart is asserted rather than trusted:
+`blocks.test.ts` and `document.test.ts` search the student document's serialised
+blocks for every tutor-voiced field — `say`, `ask`, `ifStuck`, each `explain`
+point, `practice.instruction`, `teacher` and `student` — and fail if any
+appears. A field being tutor-voiced is not a style preference here — it is a
+leak, and the test is what makes it one.
 
 Pagination obeys one rule worth stating: **decorations move the row, they are
 never clamped onto it.** A page break resets the cursor to `MARGIN.top`, and the
@@ -173,6 +204,13 @@ makes the left column taller, and advancing by the teacher note alone landed the
 next row's rule on the "N min" line (`render.ts:485`). The 20-minute cut is what
 exposed it — shorter teacher notes and longer stage names invert which column is
 tall. The rule-through-text assertion caught it on A2 and C1 page 1.
+
+The same headroom applies to the tutor script's practice answers. The arrow that
+joins a prompt to its answer is drawn 2.6pt **above** the baseline, so an item
+that lands first on a fresh page — where `reserve` hands back `y === MARGIN.top`
+— put the arrow inside the header band. It is reserved with 6pt of headroom and
+clamped the same way as a label (`drawAnsweredItems`). A vector decoration that
+rides above its text needs headroom exactly as a rule drawn above it does.
 
 ## Empty states are intentional zeros
 
@@ -200,13 +238,18 @@ generator is a live trap for the next caller. Pass `data` and `events`.
 `LessonSheet` is read on a screen the student can see. Every answer on it —
 exercise answers, the match key, the production model answer, each stage's
 practice key — sits behind a collapsed `<details>`, never printed beside its own
-prompt (`src/components/curriculum/LessonSheet.tsx:202,366,438`). An answer
+prompt (`src/components/curriculum/LessonSheet.tsx:220,388,492`). An answer
 next to a prompt is not a tutor aid; it ends the exercise before the student has
 attempted it.
 
 The summaries read "Show answer" / "Show key". Two consequences worth keeping:
 `<details>` closes by default with no state, so nothing is open on first render;
 and the summary is styled `uppercase`, so any text assertion against it must be
-case-insensitive. The student's own copy is the homework PDF, which has no
-answers at all — the two documents never share rendering
-(`src/lib/curriculum/homework.ts:86`, `src/lib/curriculum/document.ts:213`).
+case-insensitive.
+
+The learner's own copy is the **Lesson PDF** — `buildStudentLessonDocument`,
+whose answer key is its own last section (`src/lib/curriculum/document.ts:254`).
+It is the same block tree and the same renderer as this sheet, but the audience
+rule is what keeps the answer out of the working pages: the key is one block at
+the end, and the tutor-voiced fields are not in the tree at all. The homework
+worksheet is the third document: no answers of any kind.

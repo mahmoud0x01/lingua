@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CEFR_LEVELS } from "@/types";
 import { TRIAL_LESSONS } from "./index";
-import { buildHomeworkDocument, buildLessonDocument } from "./document";
+import {
+  buildHomeworkDocument,
+  buildStudentLessonDocument,
+  buildTutorScriptDocument,
+} from "./document";
 import type { Block } from "./document";
 import { buildHomework } from "./homework";
 import type { TrialLesson } from "./types";
@@ -30,9 +34,15 @@ function taughtText(lesson: TrialLesson): string {
   return parts.join(" \n ");
 }
 
-describe("lesson document", () => {
+function sectionTitles(blocks: Block[]): string[] {
+  return blocks.flatMap((block) => (block.type === "section" ? [block.title] : []));
+}
+
+describe("student lesson document", () => {
+  const build = buildStudentLessonDocument;
+
   it("opens with the title, the promise and the level meta", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.B1);
+    const doc = build(TRIAL_LESSONS.B1);
     expect(doc.blocks[0]).toEqual({ type: "title", text: TRIAL_LESSONS.B1.title });
     expect(doc.blocks[1]).toEqual({ type: "subtitle", text: TRIAL_LESSONS.B1.promise });
     const meta = doc.blocks[2];
@@ -43,7 +53,7 @@ describe("lesson document", () => {
   });
 
   it("carries every vocabulary item into the table", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.C1);
+    const doc = build(TRIAL_LESSONS.C1);
     const table = doc.blocks.find((block) => block.type === "vocabTable");
     expect(table?.type).toBe("vocabTable");
     if (table?.type !== "vocabTable") throw new Error("expected table");
@@ -52,7 +62,7 @@ describe("lesson document", () => {
   });
 
   it("includes the dialogue with its setting", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.A2);
+    const doc = build(TRIAL_LESSONS.A2);
     const dialogue = doc.blocks.find((block) => block.type === "dialogue");
     if (dialogue?.type !== "dialogue") throw new Error("expected dialogue");
     expect(dialogue.setting).toBe(TRIAL_LESSONS.A2.dialogue.setting);
@@ -60,7 +70,7 @@ describe("lesson document", () => {
   });
 
   it("numbers every exercise from one, in lesson order", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.B2);
+    const doc = build(TRIAL_LESSONS.B2);
     const exercises = doc.blocks.filter((block) => block.type === "exercise");
     // Derived from the lesson: a trial now carries four exercises, and pinning
     // the number here would make every future cut look like a bug.
@@ -71,8 +81,8 @@ describe("lesson document", () => {
     });
   });
 
-  it("includes the answer key, because this document is for the tutor", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.A1);
+  it("includes the answer key, because the student marks their own work", () => {
+    const doc = build(TRIAL_LESSONS.A1);
     const answers = doc.blocks.find((block) => block.type === "answers");
     if (answers?.type !== "answers") throw new Error("expected answers");
 
@@ -99,14 +109,122 @@ describe("lesson document", () => {
   });
 
   it("names the file after the level and lesson", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.B1);
-    expect(doc.fileName).toBe("lingua-b1-telling-a-story-that-lands-material");
+    const doc = build(TRIAL_LESSONS.B1);
+    expect(doc.fileName).toBe("lingua-b1-telling-a-story-that-lands-lesson");
     expect(doc.fileName).not.toMatch(/[^a-z0-9-]/);
   });
 
   it("labels itself as material, not homework", () => {
-    const doc = buildLessonDocument(TRIAL_LESSONS.C2);
+    const doc = build(TRIAL_LESSONS.C2);
     expect(doc.meta.kind).toBe("Lesson material");
+  });
+
+  it("prints the section titles in the one order a learner can follow", () => {
+    const lesson = TRIAL_LESSONS.B1;
+    // "Sound", "Work through the lesson" and "Check yourself" depend on content
+    // that may be absent; every other title is mandatory, so this stays a full
+    // ordered assertion rather than a subset check. "Work through" is derived
+    // from the lesson's own learner-facing fields so the assertion follows the
+    // content: when the levels are authored with `objective`/`studentTask` it
+    // becomes mandatory without a test edit.
+    const hasWork = lesson.stages.some((stage) => Boolean(stage.objective || stage.studentTask));
+    const expected = [
+      "What you will be able to do",
+      "Vocabulary",
+      "Dialogue",
+      "Language point",
+      ...(lesson.pronunciation ? ["Sound"] : []),
+      ...(hasWork ? ["Work through the lesson"] : []),
+      "Exercises",
+      "Write your own",
+      ...(lesson.wrapUp.selfCheck && lesson.wrapUp.selfCheck.length > 0 ? ["Check yourself"] : []),
+      "Answer key",
+      "What to practise next",
+    ];
+    expect(sectionTitles(build(lesson).blocks)).toEqual(expected);
+  });
+
+  it("never prints tutor voice", () => {
+    for (const level of CEFR_LEVELS) {
+      const doc = build(TRIAL_LESSONS[level]);
+      // A script block carries `ifStuck` and per-item answers. On a sheet the
+      // student is reading alone it is unusable prose that also leaks the key.
+      expect(doc.blocks.some((block) => block.type === "script"), `${level} script`).toBe(false);
+      const text = flatten(doc.blocks);
+      for (const stage of TRIAL_LESSONS[level].stages) {
+        // Every field that is spoken by the tutor or read off their own note.
+        // `practice.answers` is not checked here — most are one word ("am"),
+        // which the sheet legitimately prints in a hundred places; answers are
+        // kept out structurally instead (`drill` has no answers field).
+        const tutorOnly = [
+          ["say", stage.script.say],
+          ["ask", stage.script.ask],
+          ["ifStuck", stage.script.ifStuck],
+          ["practice.instruction", stage.script.practice.instruction],
+          ["teacher", stage.teacher],
+          ["student", stage.student],
+          ...stage.script.explain.map((point, index) => [`explain ${index + 1}`, point] as const),
+        ] as const;
+        for (const [field, phrase] of tutorOnly) {
+          expect(text, `${level} ${stage.name} leaked ${field}: "${phrase}"`).not.toContain(phrase);
+        }
+      }
+    }
+  });
+
+  it("puts the answer key after the last exercise, so it is never read early", () => {
+    for (const level of CEFR_LEVELS) {
+      const blocks = build(TRIAL_LESSONS[level]).blocks;
+      const answersAt = blocks.findIndex((block) => block.type === "answers");
+      const lastExerciseAt = blocks.map((b) => b.type).lastIndexOf("exercise");
+      expect(answersAt, `${level} answer key`).toBeGreaterThan(lastExerciseAt);
+      // And it is the tail: only the closing note sits after it.
+      expect(blocks.slice(answersAt + 1).map((b) => b.type)).toEqual(["note", "section", "note"]);
+    }
+  });
+});
+
+describe("tutor script document", () => {
+  it("carries one script block per stage", () => {
+    for (const level of CEFR_LEVELS) {
+      const blocks = buildTutorScriptDocument(TRIAL_LESSONS[level]).blocks;
+      const scripts = blocks.filter((block) => block.type === "script");
+      expect(scripts, `${level} scripts`).toHaveLength(TRIAL_LESSONS[level].stages.length);
+    }
+  });
+
+  it("prints the stage answers inline, which is the point of this document", () => {
+    const lesson = TRIAL_LESSONS.B2;
+    const script = buildTutorScriptDocument(lesson).blocks.find(
+      (block) => block.type === "script",
+    );
+    if (script?.type !== "script") throw new Error("expected script");
+    expect(script.practice.answers).toEqual(lesson.stages[0]?.script.practice.answers);
+    expect(script.say).toBe(lesson.stages[0]?.script.say);
+    expect(script.ask).toBe(lesson.stages[0]?.script.ask);
+    expect(script.ifStuck).toBe(lesson.stages[0]?.script.ifStuck);
+  });
+
+  it("opens with the playbook, not the content", () => {
+    const lesson = TRIAL_LESSONS.C1;
+    const blocks = buildTutorScriptDocument(lesson).blocks;
+    expect(sectionTitles(blocks)).toEqual([
+      "Opening",
+      "What to have on screen",
+      "Correction policy",
+      "The lesson, stage by stage",
+      "If they say yes",
+    ]);
+    const notes = blocks.filter((block) => block.type === "note");
+    if (notes[0]?.type !== "note") throw new Error("expected opening note");
+    expect(notes[0].text).toBe(lesson.playbook.opening);
+  });
+
+  it("names and labels itself as the tutor's own document", () => {
+    const doc = buildTutorScriptDocument(TRIAL_LESSONS.B1);
+    expect(doc.fileName.endsWith("-tutor")).toBe(true);
+    expect(doc.meta.kind).toBe("Tutor script");
+    expect(doc.fileName).not.toBe(buildStudentLessonDocument(TRIAL_LESSONS.B1).fileName);
   });
 });
 
@@ -240,7 +358,7 @@ describe("homework document", () => {
       expect(doc.blocks.some((block) => block.type === "answers")).toBe(false);
       // The writing task is the production task restated: it names no answer,
       // it asks for one. Asserted explicitly because `production.model` is the
-      // model answer the material sheet prints, and it must not travel here.
+      // model answer the student lesson prints, and it must not travel here.
       const writing = doc.blocks.find((block) => block.type === "writing");
       if (writing?.type !== "writing") throw new Error(`expected writing at ${level}`);
       expect(writing.instruction).toContain(lesson.production.writtenInstruction);
@@ -317,21 +435,20 @@ describe("homework document", () => {
     expect(doc.fileName.endsWith("-homework")).toBe(true);
     expect(buildHomeworkDocument(TRIAL_LESSONS.A1).meta.kind).toBe("Homework");
   });
-
-  it("produces a distinct file name from the material export", () => {
-    const lesson = TRIAL_LESSONS.C2;
-    expect(buildLessonDocument(lesson).fileName).not.toBe(
-      buildHomeworkDocument(lesson).fileName,
-    );
-  });
 });
 
 describe("document model invariants", () => {
+  const builders = [
+    buildStudentLessonDocument,
+    buildTutorScriptDocument,
+    buildHomeworkDocument,
+  ];
+
   it("never emits an empty text block", () => {
     for (const level of CEFR_LEVELS) {
-      for (const doc of [buildLessonDocument(TRIAL_LESSONS[level]), buildHomeworkDocument(TRIAL_LESSONS[level])]) {
-        for (const block of doc.blocks) {
-          if (block.type === "title" || block.type === "subtitle" || block.type === "paragraph" || block.type === "note") {
+      for (const build of builders) {
+        for (const block of build(TRIAL_LESSONS[level]).blocks) {
+          if (block.type === "title" || block.type === "subtitle" || block.type === "paragraph" || block.type === "note" || block.type === "objective") {
             expect(block.text.trim().length, `${level} ${block.type}`).toBeGreaterThan(0);
           }
           if (block.type === "section") {
@@ -342,10 +459,20 @@ describe("document model invariants", () => {
     }
   });
 
+  it("gives every document its own file name and label", () => {
+    for (const level of CEFR_LEVELS) {
+      const names = builders.map((build) => build(TRIAL_LESSONS[level]).fileName);
+      expect(new Set(names).size, `${level} file names collide`).toBe(builders.length);
+      const kinds = builders.map((build) => build(TRIAL_LESSONS[level]).meta.kind);
+      expect(new Set(kinds).size, `${level} kinds collide`).toBe(builders.length);
+    }
+  });
+
   it("only references real CEFR levels in metadata", () => {
     for (const level of CEFR_LEVELS) {
-      expect(buildLessonDocument(TRIAL_LESSONS[level]).meta.level).toBe(level);
-      expect(buildHomeworkDocument(TRIAL_LESSONS[level]).meta.level).toBe(level);
+      for (const build of builders) {
+        expect(build(TRIAL_LESSONS[level]).meta.level).toBe(level);
+      }
     }
   });
 });

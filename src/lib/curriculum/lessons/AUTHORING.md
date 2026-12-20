@@ -45,6 +45,39 @@ mismatch shows you an answer to a question the student was never asked.
 Nothing in the speakable layer may contain "the student" — that phrasing means
 an activity note leaked into something meant to be said out loud.
 
+## The learner layer: what the student's PDF can print
+
+Every lesson produces three documents from one block tree: a **student lesson**
+(read alone, no tutor, answer key at the back), a **tutor script** (this file on
+paper, answers inline), and **homework**. The fields above describe the tutor's
+half. These describe the student's, and they are optional in the type for one
+reason only — so the documents could ship before the content did.
+
+- `objective` — one sentence naming a capability, not a topic. "Tell a story so
+  the listener knows which event happened first", not "The past perfect".
+- `stage.objective` — what this part of the lesson is for, printed above it.
+- `stage.studentTask` — the instruction as a learner reads it on paper. No
+  "tell me", no time limit, no step that needs a partner. For a stage that needs
+  one, write the solo fallback: "Read the dialogue aloud twice, once per speaker."
+  A stage with no `studentTask` prints no drill at all, which is the correct
+  silence: the script is tutor voice and must not be stapled into a handout.
+- `script.practice.example` and `exercise.example` — one solved item shown
+  *before* the drill, shaped `{ item, answer, why }`. The `why` is one
+  learner-facing sentence of reasoning. A printed learner who meets only the
+  instruction and then the answer has never seen the move performed.
+- `wrapUp.selfCheck` — three or four "Can you …?" questions answerable alone.
+  Checkable, concrete: "Can you put the earlier event in had + the third form
+  without stopping to think?" Not "Do you understand the past perfect?"
+
+The rule that keeps this honest: **the student document must never contain a
+tutor-voiced string**, and `blocks.test.ts` / `document.test.ts` assert exactly
+that by searching the serialised blocks for `say`, `ask`, `ifStuck`, every
+`explain` point, `practice.instruction`, `stage.teacher` and `stage.student`.
+Nothing in the builder falls back to a tutor field: a stage with no
+`studentTask` prints no drill, and a lesson with no learner fields prints no
+stage section at all. If a sentence only makes sense to someone standing in the
+room, it belongs in `script`, and `script` never reaches this document.
+
 
 ## Voice
 

@@ -8,7 +8,10 @@ import { C1_LESSON } from "./lessons/c1";
 import { C2_LESSON } from "./lessons/c2";
 
 /**
- * One showcase lesson per CEFR level.
+ * One trial lesson per CEFR level.
+ *
+ * A trial is the 20-minute sample that wins a paying student; the 40-minute
+ * plan lessons are a separate, later deliverable and are not in this map.
  *
  * Keyed by level so a lookup can never return a lesson for the wrong band —
  * the type makes every level required, so adding a level to `CEFRLevel`

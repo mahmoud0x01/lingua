@@ -1,12 +1,15 @@
 import type { CEFRLevel } from "@/types";
 
 /**
- * A single trial lesson: the one free showcase lesson per level.
+ * A single trial lesson: the one 20-minute sample lesson per level.
  *
  * These are deliberately *not* a course. The multi-lesson teaching path lives
  * in `src/lib/plans.ts` (`TRANSITIONS`); this library exists so that during a
  * trial call the tutor can assign a level and immediately have something real
  * to teach from, then hand the student a matching worksheet.
+ *
+ * The 40-minute paid plan lessons the trial sells are a separate, later
+ * deliverable: a `TrialLesson` is a sample, never a lesson of a plan.
  *
  * All lesson prose is English (it is the language being taught). The only
  * Russian permitted is the `translation` field on a vocabulary item, because a
@@ -51,6 +54,23 @@ export interface GrammarPoint {
   examples: GrammarExample[];
 }
 
+/**
+ * One solved item shown to the learner before they attempt a drill of their own.
+ *
+ * A bare instruction ("complete the sentences") asks a student working alone to
+ * infer the task from nothing. A worked example is the difference between a
+ * worksheet and a test: it shows the expected shape of the answer once, so the
+ * first item the learner meets is already understood.
+ */
+export interface WorkedExample {
+  /** The task with its answer filled in, exactly as the learner should write it. */
+  item: string;
+  /** The completed answer. */
+  answer: string;
+  /** One sentence on why that answer is right — the part that teaches. */
+  why: string;
+}
+
 export type Exercise =
   | {
       kind: "gap";
@@ -59,6 +79,8 @@ export type Exercise =
       answer: string;
       /** Optional nudge, e.g. "use the present simple". */
       hint?: string;
+      /** A solved item shown before the exercise, for a learner with no tutor. */
+      example?: WorkedExample;
     }
   | {
       kind: "choice";
@@ -66,6 +88,10 @@ export type Exercise =
       options: string[];
       /** Index into `options`. */
       answer: number;
+      /** Optional nudge, e.g. "one option is a time phrase". */
+      hint?: string;
+      /** A solved item shown before the exercise, for a learner with no tutor. */
+      example?: WorkedExample;
     }
   | {
       kind: "match";
@@ -73,12 +99,20 @@ export type Exercise =
       prompt: string;
       /** [left, right] pairs. The PDF shuffles the right column when rendering. */
       pairs: [string, string][];
+      /** Optional nudge, e.g. "three of the pairs are opposites". */
+      hint?: string;
+      /** A solved item shown before the exercise, for a learner with no tutor. */
+      example?: WorkedExample;
     }
   | {
       kind: "transform";
       /** The sentence to change, plus the instruction, in one line. */
       prompt: string;
       answer: string;
+      /** Optional nudge, e.g. "the verb does not change". */
+      hint?: string;
+      /** A solved item shown before the exercise, for a learner with no tutor. */
+      example?: WorkedExample;
     };
 
 export type ExerciseKind = Exercise["kind"];
@@ -89,6 +123,16 @@ export interface TrialLesson {
   title: string;
   /** One sentence, second person: what the student walks away able to do. */
   promise: string;
+  /**
+   * What the reader can DO after twenty minutes, as a capability.
+   *
+   * Distinct from `promise`, which sells: the promise may be about the course,
+   * this one is about the sheet in their hands. Learner-facing and printed
+   * first, so it must name an action ("order a coffee and correct the answer")
+   * rather than a topic ("the present simple"), which tells a student nothing
+   * about what they will be able to say afterwards.
+   */
+  objective?: string;
   /**
    * Teaching time in minutes. Always 20 for a trial lesson.
    *
@@ -207,6 +251,14 @@ export interface MiniPractice {
   items: string[];
   /** Model answer per item, same index. Tutor-facing, never shown by default. */
   answers: string[];
+  /**
+   * One solved item placed BEFORE the drill, for the printed lesson.
+   *
+   * A tutor can demonstrate the first item out loud; a sheet cannot, so without
+   * an example the learner meets a bare instruction and has to guess the shape
+   * of the expected answer. Learner-facing.
+   */
+  example?: WorkedExample;
 }
 
 /** One phase of a 45-minute lesson, with the time it should take. */
@@ -219,6 +271,24 @@ export interface LessonStage {
   teacher: string;
   /** What the student is expected to be doing. */
   student: string;
+  /**
+   * One sentence on what this part of the lesson is for, in the learner's terms.
+   *
+   * `teacher` explains the activity to the tutor; this explains its purpose to
+   * the student, who needs to know why they are doing it before they do it.
+   * Learner-facing.
+   */
+  objective?: string;
+  /**
+   * The same task, written as the learner reads it on paper with no tutor.
+   *
+   * `student` describes what the student does in the room ("answer freely",
+   * "takes notes"), which collapses to nothing when the sheet is read alone. An
+   * instruction that says "tell me" is unusable in print, so this is authored
+   * separately and its presence is what tells the builders a stage has a
+   * printable task at all.
+   */
+  studentTask?: string;
   /** The speakable layer: what to say, what to ask, where to fall back to. */
   script: StageScript;
 }
@@ -264,6 +334,15 @@ export interface WrapUp {
   nextStep: string;
   /** Errors to keep an eye on next time, phrased for the tutor. */
   watchFor: string[];
+  /**
+   * "Can you ...?" questions the learner answers alone after the lesson.
+   *
+   * `achieved` tells the student what the tutor believed landed; these let them
+   * check it themselves, which is the only version that survives the call. The
+   * question form is deliberate: a checklist of statements gets ticked without
+   * being tested. Learner-facing.
+   */
+  selfCheck?: string[];
 }
 
 /** A production task generated from the lesson without any model call. */

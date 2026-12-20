@@ -58,7 +58,11 @@ function wrapText(cursor: Cursor, text: string, size: number, lineHeight: number
 }
 
 function horizontalRule(cursor: Cursor): Cursor {
-  const next = reserve(cursor, 14);
+  let next = reserve(cursor, 14);
+  // A rule drawn at a baseline is a rule struck through a word. After a page
+  // break `reserve` returns `y === MARGIN.top`, so the rule needs its own 7pt
+  // of lead-in or it lands on the first line's baseline.
+  next = { ...next, y: Math.max(next.y, MARGIN.top + 7) };
   next.doc.setDrawColor(RULE.r, RULE.g, RULE.b);
   next.doc.setLineWidth(0.7);
   next.doc.line(MARGIN.left, next.y, PAGE.width - MARGIN.right, next.y);
@@ -412,88 +416,6 @@ function drawAnswers(cursor: Cursor, entries: string[]): Cursor {
 }
 
 /**
- * The lesson plan: a timed table of stages.
- *
- * Drawn as rows rather than prose because a tutor glances at this mid-call —
- * the eye needs to find "12 min, controlled practice" without reading a
- * paragraph. Each row reserves its full height before drawing so a long
- * instruction cannot straddle a page break.
- *
- * The left column is a fixed 88pt and the name wraps inside it. Drawing the
- * name at a fixed x with no width limit let long stage names ("Warm-up: one
- * thing that went wrong") run straight through the teacher prose — invisible to
- * every text-extraction test, obvious on the page.
- */
-const STAGE_LABEL_W = 88;
-
-function drawStages(
-  cursor: Cursor,
-  rows: { name: string; minutes: number; teacher: string; student: string }[],
-): Cursor {
-  let next = cursor;
-  const colTeacher = MARGIN.left + STAGE_LABEL_W + 12;
-  const colWidth = CONTENT_WIDTH - STAGE_LABEL_W - 12;
-
-  for (const row of rows) {
-    const doc = next.doc;
-    setText(doc, 9.4, BRAND, true);
-    const nameLines = doc.splitTextToSize(row.name, STAGE_LABEL_W) as string[];
-    const teacherLines = doc.splitTextToSize(row.teacher, colWidth) as string[];
-    setText(doc, 9, MUTED);
-    const studentLines = doc.splitTextToSize(`Student: ${row.student}`, colWidth) as string[];
-
-    const leftHeight = nameLines.length * 11 + 11; // name lines + the minutes line
-    const rightHeight = teacherLines.length * 11.5 + studentLines.length * 11;
-    const rowHeight = Math.max(leftHeight, rightHeight) + 14;
-    // The row rule is 8pt above the first baseline, reserved together with the
-    // row so a page break cannot draw it above the top margin.
-    next = reserve(next, rowHeight + 8);
-    // Same ordering rule as the vocab table: move the row down rather than
-    // clamping the rule onto its baseline after a page break.
-    if (next.y - 8 < MARGIN.top) next = { ...next, y: MARGIN.top + 8 };
-    const ruleY = next.y - 8;
-
-    doc.setDrawColor(RULE.r, RULE.g, RULE.b);
-    doc.setLineWidth(0.5);
-    doc.line(MARGIN.left, ruleY, PAGE.width - MARGIN.right, ruleY);
-
-    let leftY = next.y;
-    setText(doc, 9.4, BRAND, true);
-    for (const line of nameLines) {
-      doc.text(line, MARGIN.left, leftY);
-      leftY += 11;
-    }
-    setText(doc, 8.4, MUTED);
-    doc.text(`${row.minutes} min`, MARGIN.left, leftY);
-    // The minutes line is the last baseline in the left column; the next row
-    // must clear whichever column is taller. Advancing by the right column
-    // alone put the following row's rule straight through this line whenever
-    // the stage name wrapped and the teacher note did not.
-    const leftEnd = leftY + 11;
-
-    let y = next.y;
-    setText(doc, 9.4, INK);
-    for (const line of teacherLines) {
-      doc.text(line, colTeacher, y);
-      y += 11.5;
-    }
-    setText(doc, 9, MUTED);
-    for (const line of studentLines) {
-      doc.text(line, colTeacher, y);
-      y += 11;
-    }
-    next = { ...next, y: Math.max(leftEnd, y) + 8 };
-    // `leftEnd` is one line below the last minutes baseline, so the next row's
-    // rule lands 3pt under it rather than 8. That is inside the 11pt line box
-    // and not a collision, but it is tight — the reservation above must cover
-    // whichever column is actually taller, not the nominal `rowHeight`. See
-    // "never draws a rule through a line of text" in `render.test.ts`, which is
-    // what caught this when the lessons were cut and rows grew shorter.
-  }
-  return next;
-}
-
-/**
  * A sound point with its minimal pairs.
  *
  * The contrast column is the part that earns its space: Russian has no /w/ or
@@ -560,51 +482,432 @@ function drawPronunciation(
   return next;
 }
 
-/**
- * The free-speaking task. Requirements are a checklist, so they are bullets —
- * the tutor can read them out one at a time.
- */
-function drawProduction(
-  cursor: Cursor,
-  instruction: string,
-  requirements: string[],
-  model?: string,
-): Cursor {
-  let next = cursor;
-  next = wrapText(next, instruction, 9.8, 13.5, INK);
-  next = { ...next, y: next.y + 3 };
+/** The three-line shape every worked example shares. */
+type WorkedExample = { item: string; answer: string; why: string };
 
-  for (const requirement of requirements) {
-    next = wrapText(next, `•  ${requirement}`, 9.2, 12.5, MUTED);
+const WHITE = { r: 255, g: 255, b: 255 };
+
+/**
+ * An uppercase tracked label.
+ *
+ * 0.4pt of letter spacing at 7.5pt is what separates a field label from body
+ * copy when both are set in the same weight. `setCharSpace` is global state on
+ * the graphics state, so it is reset in the same helper that sets it —
+ * forgetting the reset tracked every run drawn after the first one.
+ */
+function fieldLabel(doc: jsPDF, text: string, x: number, y: number, color = BRAND): void {
+  setText(doc, 7.5, color, true);
+  doc.setCharSpace(0.4);
+  doc.text(text.toUpperCase(), x, y);
+  doc.setCharSpace(0);
+}
+
+/**
+ * The lesson's promise, not body copy.
+ *
+ * A tinted panel with a brand rule down the left because this is the one
+ * sentence the learner should be able to find again while working. Panel and
+ * rule are reserved together with the text: a wash drawn without reserving its
+ * height gets split by a page break and leaves a bare band at the foot of the
+ * previous page.
+ */
+function drawObjective(cursor: Cursor, text: string): Cursor {
+  const doc = cursor.doc;
+  const RULE_INSET = 8;
+  const RULE_W = 2.5;
+  const textX = MARGIN.left + RULE_INSET + RULE_W + 7;
+  const textW = PAGE.width - MARGIN.right - textX - 8;
+
+  setText(doc, 9.8, INK);
+  const lines = doc.splitTextToSize(text, textW) as string[];
+  const height = 12 + lines.length * 13.5;
+  const next = reserve(cursor, height);
+  const top = next.y;
+
+  doc.setFillColor(PALE.r, PALE.g, PALE.b);
+  doc.rect(MARGIN.left, top, CONTENT_WIDTH, height, "F");
+  doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
+  doc.rect(MARGIN.left + RULE_INSET, top, RULE_W, height, "F");
+
+  setText(doc, 9.8, INK);
+  let y = top + 6 + 9.6;
+  for (const line of lines) {
+    doc.text(line, textX, y);
+    y += 13.5;
+  }
+  return { ...next, y: top + height + 6 };
+}
+
+/**
+ * One solved item, drawn subordinate to whatever follows it.
+ *
+ * A bordered box, nothing filled, indented 10pt from the margin and narrowed by
+ * the same amount: the indent is what tells the reader "this is an example of
+ * the drill below" rather than a drill of its own. Fields are labelled in a
+ * fixed 40pt gutter so `Item:`, `Answer:` and `Why:` line up and the wrapped
+ * continuation clears the label rather than tucking under it.
+ *
+ * Shared by the `workedExample` block, `exercise` examples and the tutor
+ * script's practice example — one drawing routine, three callers, so they
+ * cannot drift apart.
+ */
+function drawWorkedExample(
+  cursor: Cursor,
+  example: WorkedExample,
+  options: { label?: string; indent?: number } = {},
+): Cursor {
+  const doc = cursor.doc;
+  const indent = options.indent ?? 10;
+  const boxX = MARGIN.left + indent;
+  const boxW = CONTENT_WIDTH - indent;
+  const LABEL_W = 40;
+  const PAD = 8;
+  const textX = boxX + PAD + LABEL_W;
+  const textW = boxW - PAD - LABEL_W - PAD;
+
+  setText(doc, 9.8, INK);
+  const itemLines = doc.splitTextToSize(example.item, textW) as string[];
+  setText(doc, 9.8, OK, true);
+  const answerLines = doc.splitTextToSize(example.answer, textW) as string[];
+  setText(doc, 9.8, MUTED);
+  const whyLines = doc.splitTextToSize(example.why, textW) as string[];
+
+  const labelH = 11;
+  const boxH = PAD * 2 + itemLines.length * 13 + answerLines.length * 13 + whyLines.length * 12.5 + 4;
+  // The label's caps reach ~5.6pt above its baseline. After a page break
+  // `reserve` hands back `MARGIN.top`, so the label needs the same 6pt of
+  // headroom as the script's field labels or its top edge sits in the header
+  // band. Reserved with the block, not clamped onto it afterwards.
+  const HEADROOM = 6;
+  let next = reserve(cursor, labelH + boxH + HEADROOM);
+  next = { ...next, y: Math.max(next.y, MARGIN.top + HEADROOM) };
+
+  fieldLabel(doc, options.label ?? "Worked example", boxX, next.y);
+  const boxTop = next.y + 3;
+
+  doc.setDrawColor(RULE.r, RULE.g, RULE.b);
+  doc.setLineWidth(0.5);
+  doc.rect(boxX, boxTop, boxW, boxH, "S");
+
+  // Every field's label sits on the same baseline as the first line of its
+  // text, so the label reads as a gutter marker rather than a separate line.
+  // The text column starts at a fixed `textX`; no label can then push the
+  // wrapping and no tall answer can close the box early.
+  const rows: { name: string; lines: string[]; leading: number; color: typeof INK; bold: boolean }[] = [
+    { name: "Item", lines: itemLines, leading: 13, color: INK, bold: false },
+    { name: "Answer", lines: answerLines, leading: 13, color: OK, bold: true },
+    { name: "Why", lines: whyLines, leading: 12.5, color: MUTED, bold: false },
+  ];
+  let y = boxTop + PAD + 9.6;
+  for (const row of rows) {
+    fieldLabel(doc, row.name, boxX + PAD, y);
+    setText(doc, 9.8, row.color, row.bold);
+    let lineY = y;
+    for (const line of row.lines) {
+      doc.text(line, textX, lineY);
+      lineY += row.leading;
+    }
+    y = lineY + 2;
   }
 
-  if (model) {
-    next = { ...next, y: next.y + 4 };
-    next = wrapText(next, `Model: ${model}`, 9, 12.5, MUTED);
+  return { ...next, y: boxTop + boxH + 8 };
+}
+
+/**
+ * A numbered practice list with no answers: the learner writes on the sheet.
+ *
+ * Hanging indent, so a wrapped second line starts under the text and not under
+ * the number. The 6pt under each item is writing room on a printed sheet —
+ * more than that turns a lesson sheet into a workbook.
+ */
+function drawDrill(cursor: Cursor, instruction: string, items: string[]): Cursor {
+  const next = instruction
+    ? wrapText(cursor, instruction, 9.8, 13.5, INK)
+    : cursor;
+  return numberedList({ ...next, y: next.y + 4 }, items, 18);
+}
+
+/** The numbered list itself, so the script's EXPLAIN column can reuse it. */
+function numberedList(cursor: Cursor, items: string[], indent: number): Cursor {
+  let next = cursor;
+  for (const [index, item] of items.entries()) {
+    const doc = next.doc;
+    setText(doc, 9.8, INK);
+    const lines = doc.splitTextToSize(item, CONTENT_WIDTH - indent) as string[];
+    next = reserve(next, lines.length * 13 + 6);
+    setText(doc, 9.8, BRAND, true);
+    doc.text(`${index + 1}.`, MARGIN.left, next.y);
+    setText(doc, 9.8, INK);
+    let y = next.y;
+    for (const line of lines) {
+      doc.text(line, MARGIN.left + indent, y);
+      y += 13;
+    }
+    next = { ...next, y: y + 6 };
   }
   return next;
 }
 
-/** The close of the call: what landed, what is next, what to watch. */
-function drawWrapUp(
-  cursor: Cursor,
-  achieved: string,
-  nextStep: string,
-  watchFor: string[],
-): Cursor {
-  let next = cursor;
-  next = wrapText(next, achieved, 9.8, 13.5, INK);
-  next = { ...next, y: next.y + 5 };
+/**
+ * "Can you ... ?" — a self-assessment, drawn as empty boxes.
+ *
+ * The box is a 7pt stroked square, never a glyph. Roboto has 896 codepoints and
+ * no U+2713/U+2717, and jsPDF drops an unmapped glyph silently, so a tick drawn
+ * as text prints a blank gap — the same failure that emptied every grammar card.
+ */
+function drawChecklist(cursor: Cursor, items: string[]): Cursor {
+  const BOX = 7;
+  const INDENT = 15;
+  const LEADING = 13;
+  let next = { ...cursor, y: cursor.y + 2 };
 
-  next = wrapText(next, "Next step", 9, 12, MUTED, true);
-  next = wrapText(next, nextStep, 9.4, 13, INK);
-  next = { ...next, y: next.y + 5 };
-
-  next = wrapText(next, "Watch for next time", 9, 12, MUTED, true);
-  for (const item of watchFor) {
-    next = wrapText(next, `•  ${item}`, 9.2, 12.5, MUTED);
+  for (const item of items) {
+    const doc = next.doc;
+    setText(doc, 9.6, INK);
+    const lines = doc.splitTextToSize(item, CONTENT_WIDTH - INDENT) as string[];
+    // The square's top sits 6.4pt above the baseline so the box straddles the
+    // line's cap height; its bottom stays inside the content area. After a
+    // page break the baseline would be `MARGIN.top`, which puts the box inside
+    // the header band — so the first row of a page is pushed down, not clamped.
+    const HEADROOM = 8;
+    next = reserve(next, lines.length * LEADING + 5 + HEADROOM);
+    next = { ...next, y: Math.max(next.y, MARGIN.top + HEADROOM) };
+    doc.setDrawColor(RULE.r, RULE.g, RULE.b);
+    doc.setLineWidth(0.8);
+    doc.rect(MARGIN.left, next.y - 6.4, BOX, BOX, "S");
+    setText(doc, 9.6, INK);
+    let y = next.y;
+    for (const line of lines) {
+      doc.text(line, MARGIN.left + INDENT, y);
+      y += LEADING;
+    }
+    next = { ...next, y: y + 5 };
   }
   return next;
+}
+
+/**
+ * The head of one stage of a learner-facing document.
+ *
+ * A heading, not a table: the old `stages` block had tutor and student columns,
+ * which is the wrong voice once the sheet is the learner's own plan. The rule
+ * above the stage is reserved together with the block and the row is pushed
+ * down rather than the rule clamped onto its baseline — the same ordering rule
+ * as the vocab table and the lesson plan, which is what stops a continuation
+ * page printing a rule through its own first line.
+ *
+ * `objective` is optional because the lesson content has not been authored
+ * with one yet. A brief with no objective is just the numbered heading; the
+ * learner's task follows as a drill of its own.
+ */
+function drawStageBrief(
+  cursor: Cursor,
+  block: { index: number; name: string; minutes: number; objective?: string },
+): Cursor {
+  const doc = cursor.doc;
+  const SQUARE = 15;
+  const NAME_SIZE = 12;
+  const NAME_LEADING = 14.5;
+  const minutesText = `${block.minutes} min`;
+
+  setText(doc, 8.6, MUTED);
+  const minutesW = doc.getTextWidth(minutesText);
+  const nameW = CONTENT_WIDTH - SQUARE - 8 - minutesW - 14;
+
+  setText(doc, NAME_SIZE, INK, true);
+  const nameLines = doc.splitTextToSize(block.name, nameW) as string[];
+  let objectiveLines: string[] = [];
+  if (block.objective?.trim()) {
+    setText(doc, 9.2, MUTED);
+    objectiveLines = doc.splitTextToSize(block.objective, CONTENT_WIDTH) as string[];
+  }
+
+  // The header is as tall as the taller of the name column and the square, so
+  // the objective starts below whichever ends lower.
+  const headerH = Math.max(nameLines.length * NAME_LEADING + 4, SQUARE + 3);
+  const objectiveH = objectiveLines.length > 0 ? 11 + objectiveLines.length * 12.5 : 0;
+  const total = headerH + objectiveH;
+
+  let next = reserve(cursor, total + 8);
+  // The rule sits 8pt above the first baseline; pushing the row down instead of
+  // clamping the rule onto its baseline is what keeps a continuation page from
+  // printing the rule through its own first line.
+  if (next.y - 8 < MARGIN.top) next = { ...next, y: MARGIN.top + 8 };
+  const ruleY = next.y - 8;
+  doc.setDrawColor(RULE.r, RULE.g, RULE.b);
+  doc.setLineWidth(0.5);
+  doc.line(MARGIN.left, ruleY, PAGE.width - MARGIN.right, ruleY);
+
+  const squareTop = next.y - 2;
+  doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
+  doc.rect(MARGIN.left, squareTop, SQUARE, SQUARE, "F");
+  setText(doc, 9.5, WHITE, true);
+  doc.text(String(block.index), MARGIN.left + SQUARE / 2, squareTop + 10.6, { align: "center" });
+
+  const firstBaseline = squareTop + 11.2;
+  setText(doc, NAME_SIZE, INK, true);
+  let nameY = firstBaseline;
+  for (const line of nameLines) {
+    doc.text(line, MARGIN.left + SQUARE + 8, nameY);
+    nameY += NAME_LEADING;
+  }
+  setText(doc, 8.6, MUTED);
+  doc.text(minutesText, PAGE.width - MARGIN.right, firstBaseline, { align: "right" });
+
+  let y = Math.max(nameY + 2, squareTop + SQUARE + 4);
+  if (objectiveLines.length > 0) {
+    y += 11;
+    setText(doc, 9.2, MUTED);
+    for (const line of objectiveLines) {
+      doc.text(line, MARGIN.left, y);
+      y += 12.5;
+    }
+    y -= 12.5;
+  }
+  return { ...next, y: y + 8 };
+}
+
+/** A tracked label with the text under it, and nothing above it on a new page. */
+function drawScriptField(cursor: Cursor, label: string, text: string): Cursor {
+  let next = reserve(cursor, 9 + 13.5);
+  // The label's caps reach ~5.6pt above its baseline, so after a page break the
+  // baseline has to clear the margin by that much or the label's top edge lands
+  // in the header band.
+  next = { ...next, y: Math.max(next.y, MARGIN.top + 6) };
+  fieldLabel(next.doc, label, MARGIN.left, next.y);
+  next = { ...next, y: next.y + 9 };
+  next = wrapText(next, text, 9.8, 13.5, INK);
+  return { ...next, y: next.y + 3 };
+}
+
+/** The plain arrow that joins a practice item to its answer. A path, not `→`. */
+function drawArrow(doc: jsPDF, x: number, baseline: number): void {
+  doc.setDrawColor(OK.r, OK.g, OK.b);
+  doc.setLineWidth(0.7);
+  const mid = baseline - 2.6;
+  doc.line(x, mid, x + 8, mid);
+  doc.line(x + 8, mid, x + 5.2, mid - 1.9);
+  doc.line(x + 8, mid, x + 5.2, mid + 1.9);
+}
+
+/**
+ * Drill items with the answer attached, for the tutor's own sheet.
+ *
+ * The answer sits on the last wrapped line after a drawn arrow so the tutor's
+ * eye can travel from prompt to answer without leaving the line; when the
+ * answer is too long to share the line it drops below the item instead of
+ * running past the margin.
+ */
+function drawAnsweredItems(cursor: Cursor, items: string[], answers: string[]): Cursor {
+  const INDENT = 18;
+  const ARROW_W = 12;
+  let next = cursor;
+
+  for (const [index, item] of items.entries()) {
+    const doc = next.doc;
+    const answer = answers[index] ?? "";
+    setText(doc, 9.8, OK, true);
+    const answerW = doc.getTextWidth(answer);
+    const avail = CONTENT_WIDTH - INDENT;
+    // Only an answer that fits beside the prompt shares the line. A longer one
+    // drops below the item: letting it run on prints past the right margin, and
+    // letting it wrap inside the line box prints the answer's second line over
+    // the item's first.
+    const inline = answer.length > 0 && doc.getTextWidth(answer) <= avail * 0.42;
+    setText(doc, 9.8, INK);
+    const itemW = inline ? avail - answerW - ARROW_W : avail;
+    const lines = doc.splitTextToSize(item, itemW) as string[];
+    // Measured before reserving, not after: a dropped answer can wrap to any
+    // number of lines, and reserving one line then drawing three is how the
+    // answer's last line lands in the bottom margin. `drawAnswers` solved the
+    // same problem the same way.
+    let answerLines: string[] = [];
+    if (answer.length > 0 && !inline) {
+      setText(doc, 9.8, OK, true);
+      answerLines = doc.splitTextToSize(answer, avail) as string[];
+    }
+
+    // The arrow rides 4.5pt above its baseline. After a page break `reserve`
+    // hands back `y === MARGIN.top`, so an item that lands first on a fresh page
+    // puts the arrow inside the header band — a decoration *placed* there, not
+    // one whose stroke merely reaches over the line. Same fix, same reason, as
+    // the label headroom in `drawScriptField`.
+    const HEADROOM = 6;
+    next = reserve(next, (lines.length + answerLines.length) * 13 + 4 + HEADROOM);
+    next = { ...next, y: Math.max(next.y, MARGIN.top + HEADROOM) };
+    setText(doc, 9.8, BRAND, true);
+    doc.text(`${index + 1}.`, MARGIN.left, next.y);
+
+    setText(doc, 9.8, INK);
+    let y = next.y;
+    let lastW = 0;
+    for (const [lineIndex, line] of lines.entries()) {
+      doc.text(line, MARGIN.left + INDENT, y);
+      if (lineIndex === lines.length - 1) {
+        setText(doc, 9.8, INK);
+        lastW = doc.getTextWidth(line);
+      }
+      y += 13;
+    }
+    if (answer.length > 0) {
+      if (inline) {
+        const arrowX = MARGIN.left + INDENT + lastW + 4;
+        drawArrow(doc, arrowX, y - 13);
+        setText(doc, 9.8, OK, true);
+        doc.text(answer, arrowX + ARROW_W - 4, y - 13);
+      } else {
+        setText(doc, 9.8, OK, true);
+        for (const line of answerLines) {
+          doc.text(line, MARGIN.left + INDENT, y);
+          y += 13;
+        }
+      }
+    }
+    next = { ...next, y: y + 5 };
+  }
+  return next;
+}
+
+/**
+ * The tutor's page: the only block that prints answers inline.
+ *
+ * Each field is labelled so the tutor can find "IF STUCK" mid-sentence without
+ * reading the sheet. A script that outgrows the content area breaks to a new
+ * page rather than shrinking: at 9.8pt the type is already the smallest a
+ * tutor can read while talking.
+ */
+function drawScript(
+  cursor: Cursor,
+  block: {
+    say: string;
+    ask: string;
+    ifStuck: string;
+    explain: string[];
+    practice: {
+      instruction: string;
+      example?: WorkedExample;
+      items: string[];
+      answers: string[];
+    };
+  },
+): Cursor {
+  let next = cursor;
+  next = drawScriptField(next, "Say", `"${block.say}"`);
+  next = drawScriptField(next, "Ask", block.ask);
+  next = drawScriptField(next, "If stuck", block.ifStuck);
+
+  next = reserve(next, 9 + 13.5);
+  next = { ...next, y: Math.max(next.y, MARGIN.top + 6) };
+  fieldLabel(next.doc, "Explain", MARGIN.left, next.y);
+  next = { ...next, y: next.y + 9 };
+  next = drawDrill(next, "", block.explain);
+
+  next = drawScriptField(next, "Practice", block.practice.instruction);
+  if (block.practice.example) {
+    next = drawWorkedExample(next, block.practice.example, { label: "Example", indent: 10 });
+  }
+  next = drawAnsweredItems(next, block.practice.items, block.practice.answers);
+  return { ...next, y: next.y + 2 };
 }
 
 function drawBlock(cursor: Cursor, block: Block): Cursor {
@@ -651,20 +954,33 @@ function drawBlock(cursor: Cursor, block: Block): Cursor {
       return drawDialogue(cursor, block.setting, block.lines);
     case "grammar":
       return drawGrammar(cursor, block);
-    case "exercise":
-      return drawExercise(cursor, block.number, block);
+    case "exercise": {
+      const example = (block as { example?: WorkedExample }).example;
+      const withExample = example
+        ? drawWorkedExample(cursor, example, { label: "Worked example" })
+        : cursor;
+      return drawExercise(withExample, block.number, block as Block & { type: "exercise" });
+    }
+    case "objective":
+      return drawObjective(cursor, block.text);
+    case "workedExample":
+      return drawWorkedExample(cursor, { item: block.item, answer: block.answer, why: block.why }, {
+        label: block.label,
+      });
+    case "drill":
+      return drawDrill(cursor, block.instruction, block.items);
+    case "stageBrief":
+      return drawStageBrief(cursor, block);
+    case "checklist":
+      return drawChecklist(cursor, block.items);
+    case "script":
+      return drawScript(cursor, block);
     case "writing":
       return drawWriting(cursor, block.instruction, block.support, block.lines);
     case "answers":
       return drawAnswers(cursor, block.entries);
-    case "stages":
-      return drawStages(cursor, block.rows);
     case "pronunciation":
       return drawPronunciation(cursor, block.name, block.guidance, block.contrasts);
-    case "production":
-      return drawProduction(cursor, block.instruction, block.requirements, block.model);
-    case "wrapUp":
-      return drawWrapUp(cursor, block.achieved, block.nextStep, block.watchFor);
     case "spacer": {
       const next = reserve(cursor, block.height + 2);
       return { ...next, y: next.y + block.height };
