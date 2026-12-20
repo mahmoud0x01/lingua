@@ -13,7 +13,7 @@ export const LISTEN_TRACKS: ListenTrack[] = [
   {
     id: "lst_station",
     title: "At the station",
-    src: "/exam/listen-station.mp3",
+    src: `${import.meta.env.BASE_URL}exam/listen-station.mp3`,
     durationSec: 42,
     setting: "A phone call between two colleagues on their way to a meeting",
     speakers: ["Maya", "Tom"],
@@ -21,7 +21,7 @@ export const LISTEN_TRACKS: ListenTrack[] = [
   {
     id: "lst_presentation",
     title: "The presentation",
-    src: "/exam/listen-presentation.mp3",
+    src: `${import.meta.env.BASE_URL}exam/listen-presentation.mp3`,
     durationSec: 47,
     setting: "A work call about a client presentation that has moved",
     speakers: ["Priya", "Daniel"],
