@@ -4,14 +4,16 @@
     <meta charset="utf-8" />
     <title>Lingua</title>
     <script>
-      (function () {
-        var loc = window.location;
-        var path = loc.pathname.split("/").filter(Boolean).join("/");
-        var query = loc.search ? "&" + loc.search.slice(1) : "";
-        loc.replace(
-          loc.protocol + "//" + loc.host + "/?/" + path + query + loc.hash
-        );
-      })();
+      (function (l) {
+        // On GitHub Pages project sites the app lives under /<repo>/; on a custom
+        // domain it lives at the root. Keep whichever prefix we were served under.
+        var seg = l.pathname.split("/").filter(Boolean);
+        var keep = seg.length && seg[0] === "lingua" ? 1 : 0;
+        var base = keep ? "/" + seg.slice(0, keep).join("/") + "/" : "/";
+        var rest = seg.slice(keep).join("/").replace(/&/g, "~and~");
+        var query = l.search ? "&" + l.search.slice(1).replace(/&/g, "~and~") : "";
+        l.replace(l.protocol + "//" + l.host + base + "?/" + rest + query + l.hash);
+      })(window.location);
     </script>
   </head>
   <body></body>

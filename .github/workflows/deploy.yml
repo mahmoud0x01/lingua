@@ -48,6 +48,7 @@ jobs:
         run: npm run build
         env:
           VITE_EXAM_ONLY: "true"
+          VITE_BASE_PATH: "/lingua/"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

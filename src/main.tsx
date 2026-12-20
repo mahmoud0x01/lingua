@@ -15,11 +15,15 @@ primeIntro();
 // stretch by the same factor as the delays handed to each node.
 document.documentElement.style.setProperty("--intro-tempo", String(INTRO_TEMPO));
 
+// Mirrors the `base` in vite.config.ts so the router can never drift from it.
+// BASE_URL always ends in "/", so stripping it yields "" at the host root.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <StoreProvider>
       <ToastProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={basename}>
           <App />
         </BrowserRouter>
       </ToastProvider>
