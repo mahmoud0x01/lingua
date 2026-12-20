@@ -380,9 +380,6 @@ function Intro({
           Начать тест
           <ArrowRight className="size-4" aria-hidden />
         </button>
-        <p className="text-center text-[11px] text-muted">
-          Ответы не покидают это устройство. В конце вы увидите свой уровень — покажите его преподавателю.
-        </p>
       </form>
     </main>
   );
