@@ -6,7 +6,7 @@ const lesson: TrialLesson = {
   level: "B1",
   title: "Test lesson",
   promise: "You can do the thing.",
-  durationMin: 40,
+  durationMin: 20,
   vocab: [
     { en: "out of the blue", translation: "внезапно", example: "He called out of the blue." },
     { en: "turn out", translation: "оказаться", example: "It turned out fine." },
@@ -19,8 +19,40 @@ const lesson: TrialLesson = {
   },
   focus: "You can talk about finished events in the past.",
   stages: [
-    { name: "Warm-up", minutes: 5, teacher: "Ask about the weekend.", student: "Answers with past forms." },
-    { name: "Present", minutes: 10, teacher: "Model the past simple.", student: "Repeats and notes the form." },
+    {
+      name: "Warm-up",
+      minutes: 5,
+      teacher: "Ask about the weekend.",
+      student: "Answers with past forms.",
+      script: {
+        say: "What did you do at the weekend?",
+        ask: "What happened first?",
+        ifStuck: "One sentence only.",
+        explain: ["Probe explain point long enough to be speakable aloud.", "A second probe point."],
+        practice: {
+          instruction: "Probe instruction.",
+          items: ["One", "Two", "Three"],
+          answers: ["Uno", "Dos", "Tres"],
+        },
+      },
+    },
+    {
+      name: "Present",
+      minutes: 10,
+      teacher: "Model the past simple.",
+      student: "Repeats and notes the form.",
+      script: {
+        say: "Listen to how I say it.",
+        ask: "Where is the -ed?",
+        ifStuck: "Repeat after me once.",
+        explain: ["Probe explain point long enough to be speakable aloud.", "A second probe point."],
+        practice: {
+          instruction: "Probe instruction.",
+          items: ["One", "Two", "Three"],
+          answers: ["Uno", "Dos", "Tres"],
+        },
+      },
+    },
   ],
   production: {
     instruction: "Tell me what you did last weekend.",
@@ -32,6 +64,12 @@ const lesson: TrialLesson = {
     achieved: "You can describe a finished event without prompting.",
     nextStep: "Write six sentences about last weekend.",
     watchFor: ["Dropping the -ed ending", "Using present forms for past events"],
+  },
+  playbook: {
+    opening: "Let's start with your weekend.",
+    closing: "That's the hour. I'll send the worksheet.",
+    correction: "Correct only the -ed ending here.",
+    onScreen: ["This playbook."],
   },
   exercises: [
     { kind: "gap", prompt: "I ___ home yesterday.", answer: "walked", hint: "past simple" },

@@ -1,6 +1,11 @@
 /*
  * C2 trial lesson: connotation, restriction and irony — no new grammar, only
  * the control that separates a fluent near-miss from the word that was meant.
+ *
+ * Twenty minutes, five stages. The forty-minute lesson repeats the connotation
+ * work across an eight-pair set and adds a second production; the trial keeps
+ * the sharpest pair, the collocation test and one verdict the student delivers
+ * twice.
  */
 
 import type { TrialLesson } from "../types";
@@ -10,55 +15,170 @@ export const C2_LESSON: TrialLesson = {
   title: "Correct, But Not What You Meant",
   promise:
     "By the end you can hear the difference between two options that are both correct and choose the one that means exactly what you meant.",
-  durationMin: 45,
+  durationMin: 20,
   focus:
     "C2 is not more grammar: at this level the errors that survive are tonal — a word that fits the sentence and not the situation, or a collocation that is one shade off, and the listener registers it without being able to say why.",
   stages: [
     {
       name: "Warm-up: two correct answers",
-      minutes: 5,
+      minutes: 3,
       teacher:
         "Put two sentences with a swapped near-synonym on the board and ask which one the student would trust less. Do not name the words yet; let them argue from instinct first.",
       student: "Picks a version and says what it makes them assume about the writer.",
+      script: {
+        say: "I have two sentences on the screen. Both are grammatical, both are true, and I would not trust them equally. Read them once, then tell me which one you believe less — before you explain why.",
+        ask: "Which sentence makes you assume something about the person who wrote it?",
+        ifStuck:
+          "Start with the one you would rather receive in an email. Then tell me what the other one quietly does to you.",
+        explain: [
+          "Both sentences are true and both are grammatical, which is the whole problem. Accuracy is not what separates them.",
+          "One of them is saying something about the writer that it never states: a judgement, a distance, a hint that the reader should already know.",
+          "At this level the error is not a wrong word. It is the right word in a room where it does not belong.",
+        ],
+        practice: {
+          instruction: "Three quick judgements, out loud, one sentence each.",
+          items: [
+            "Which of the two would you trust less, and in one word: why?",
+            "If this had been written about you, would you be annoyed?",
+            "Which word did the work?",
+          ],
+          answers: [
+            "Accept any single word that names the judgement: cold, dismissive, careful, smug.",
+            "Either answer is fine, as long as they name the sentence that caused it.",
+            "The near-synonym, not the verb. If they name the wrong word, that gap is the lesson.",
+          ],
+        },
+      },
     },
     {
-      name: "Connotation and collocation",
-      minutes: 11,
+      name: "Connotation: the word that keeps company",
+      minutes: 4,
       teacher:
-        "Work through four pairs where the grammar is identical and the judgement is not. For each, ask what company the word keeps, then have the student state the judgement they want and pick accordingly.",
+        "Work through the diligent and industrious pair, then the two words in the vocabulary list that carry a verdict. For each, ask what company the word keeps, then have the student state the judgement they want and pick accordingly.",
       student:
-        "Builds a two-column list: which words imply approval, which imply a verdict, which are neutral in appearance only.",
+        "Sorts each pair by who would say it and about whom, then defends one choice.",
+      script: {
+        say: "Here are two words that mean hard-working, and I would not use them in the same sentence. Tell me who uses each one, and about whom, before you decide which you would want in your own reference.",
+        ask: "Which of these two would you rather have written about you, and what would the other one imply?",
+        ifStuck:
+          "Take one pair only. 'Diligent' and 'industrious' both mean hard-working. Which one would you put in a reference letter, and which in a warning?",
+        explain: [
+          "A word keeps company. Learn the company and you learn the meaning the dictionary will not give you.",
+          "Diligent is what you write about someone you are describing from a distance. Industrious is a slightly old-fashioned word that now sounds like a report.",
+          "So the test is not 'is this word correct'. It is 'who would say this, and about whom, and would they say it to your face'.",
+        ],
+        practice: {
+          instruction: "One word each, out loud. Just pick, then say who would say it.",
+          items: [
+            "A colleague's work is good. Say it so it sounds like praise.",
+            "Same work. Say it so it sounds like a formal record.",
+            "Same work. Say it so it sounds like you are withholding something.",
+          ],
+          answers: [
+            "Strong, reliable, did a good job.",
+            "Diligent, conscientious, performed to the required standard.",
+            "Adequate, competent, or praise only the effort, which is the quiet version of a verdict.",
+          ],
+        },
+      },
     },
     {
-      name: "Restriction",
-      minutes: 7,
+      name: "Collocation: fine and never said",
+      minutes: 3,
       teacher:
-        "Show three cases where a near-synonym is grammatically fine and semantically barred by collocation. Ask the student to say the sentence out loud and report where the ear complains.",
+        "Show the make and do contrast, then two pairs from the list. Ask the student to say each sentence out loud and report where the ear complains rather than quoting a rule.",
       student:
         "Corrects the collocations and explains the restriction in their own words.",
+      script: {
+        say: "These sentences are grammatically fine and nobody would ever say them. Read each one out loud and tell me where your ear complains — not the rule, the complaint.",
+        ask: "What is the word that wants to be next to this one instead?",
+        ifStuck:
+          "Do the first one only: 'make a decision' but 'do a mistake'. Say both out loud and tell me which one your mouth already knows.",
+        explain: [
+          "Collocation is the rule no grammar book states: certain words are allowed next to certain others and the rest are technically fine and never said.",
+          "You can make a decision and do a mistake, and the second one will be corrected by someone who cannot tell you why. The reason is usage, not logic.",
+          "The practical test is hear it once. If you have never heard the pair, assume it is wrong and use the word you have heard instead.",
+        ],
+        practice: {
+          instruction:
+            "Read each line out loud, then say the version a native speaker would use. Three items.",
+          items: [
+            "I want to do a decision today.",
+            "He did a lot of progress this month.",
+            "The pilot was a qualified success, which is what people say when they mean it failed.",
+          ],
+          answers: [
+            "I want to make a decision today.",
+            "He made a lot of progress this month.",
+            "Correct as it stands — qualified success is the fixed phrase, and the sentence is already doing the ironic work.",
+          ],
+        },
+      },
     },
     {
-      name: "Irony and the marked structure",
-      minutes: 8,
+      name: "Irony: the grammar that accuses",
+      minutes: 6,
       teacher:
-        "Take one neutral sentence about a failure and mark it three ways: understatement, inversion after a negative adverbial, and a noun-phrase fronting. Ask which one sounds sarcastic and why the grammar alone does not decide.",
+        "Take one neutral sentence about a failure and mark it three ways: understatement, inversion after a negative adverbial, and noun-phrase fronting. Ask which one sounds sarcastic and why the grammar alone does not decide. Then model the same line flat and wide so pitch, not wording, does the accusing.",
       student:
-        "Reproduces the three versions and identifies the one that can only be read ironically.",
+        "Reproduces the versions, identifies the ironic one, then repeats the line twice with different pitch ranges.",
+      script: {
+        say: "One neutral sentence about a failure, and I'll mark it three ways. Same facts every time. Listen for the one where the grammar does the accusing and the words stay innocent.",
+        ask: "Which of the three can only be read ironically, whatever tone I use?",
+        ifStuck:
+          "Read the third one again, the one that starts with the noun phrase. Say it in a completely flat voice and tell me if the sarcasm survives.",
+        explain: [
+          "Irony is not a tone of voice laid on top of a sentence. Certain structures make the accusation unavoidable, and the reader supplies the tone themselves.",
+          "Fronting the noun phrase puts the failure at the start, where the sentence has to live with it. Inversion after a negative adverbial does the same work a beat later, and it sounds like a person being careful.",
+          "Tone only carries irony when the words leave room for it. If the sentence is already a verdict, a flat voice reads as contempt and a warm voice reads as cruelty.",
+        ],
+        practice: {
+          instruction: "Three lines, out loud. First read it, then say it flat, then say it wide.",
+          items: [
+            "It was a qualified success.",
+            "Rarely have I read a report so thorough.",
+            "The timing could have been better.",
+          ],
+          answers: [
+            "Flat keeps the verdict and the exit; wide turns it into encouragement, which is a different sentence.",
+            "Inverted, so the sentence is already ironic before the voice arrives. A wide range makes it plainly sarcastic.",
+            "Understatement: flat is damning, wide is forgiving. The student should hear that the words did not change.",
+          ],
+        },
+      },
     },
     {
-      name: "Prosody for irony",
-      minutes: 7,
+      name: "Production: the verdict you actually send",
+      minutes: 4,
       teacher:
-        "Model the same sentence twice with a narrow pitch range and then with a widened one, and let the student say which one accuses. Drill the contrasts before diagnosing any segmental errors.",
-      student: "Matches pitch range to intent, then marks stress and tone on the dialogue lines.",
-    },
-    {
-      name: "Production",
-      minutes: 7,
-      teacher:
-        "Set the review task and stay silent while it runs. Note the two places where the student reaches for the safer word, since those are the level's real gaps.",
+        "Stay silent while it runs. Note the two places where the student reaches for the safer word, since those are the level's real gaps.",
       student:
         "Delivers two versions of the same judgement and defends both choices.",
+      script: {
+        say: "Last part, and it's yours. Give me a real judgement you have had to deliver, a review or a verdict on someone's work, twice: once safe, once with the edge on it. I won't interrupt either one.",
+        ask: "Which version would you actually send, and what are you paying for it?",
+        ifStuck:
+          "Just one line to start: say the good news and the bad news in the same sentence, and let me hear which half you softened.",
+        explain: [
+          "You have twenty minutes of vocabulary behind you, so use three of those phrases rather than inventing new ones. The point is control, not range.",
+          "The safe version is not the failure here. Sending the safe version when you meant the other one is the failure.",
+          "The last question is the real test at this level: every choice about how to phrase a judgement has a price, and a C2 speaker knows what they are paying.",
+        ],
+        practice: {
+          instruction:
+            "One judgement, said twice, then two questions answered in a sentence each.",
+          items: [
+            "Say a verdict on someone's work twice: once kind, once exact.",
+            "Which one would you send, and what does the other one cost you?",
+            "Which phrase from today did you use, and did it keep its tone?",
+          ],
+          answers: [
+            "Look for the same facts in both versions, with only the shading moving. If the facts change, it is a rewrite, not a register shift.",
+            "Either answer is fine if the cost is named: the kind version costs precision, the exact one costs the relationship.",
+            "Accept any of the nine phrases used accurately. A phrase used backwards is the feedback for this stage.",
+          ],
+        },
+      },
     },
   ],
   vocab: [
@@ -70,37 +190,32 @@ export const C2_LESSON: TrialLesson = {
     {
       en: "faintly damning",
       translation: "мягко говоря убийственно",
-      example: "The report's conclusion is faintly damning: it praises his diligence and nothing else.",
+      example:
+        "The report's conclusion is faintly damning: it praises his diligence and nothing else.",
     },
     {
       en: "a backhanded compliment",
       translation: "сомнительный комплимент",
-      example: "Saying the draft was surprisingly clean was a backhanded compliment and he knew it.",
+      example:
+        "Saying the draft was surprisingly clean was a backhanded compliment and he knew it.",
     },
     {
       en: "damn with faint praise",
       translation: "хвалить с оговоркой",
-      example: "To damn with faint praise is the surest way to end a career without ever saying so.",
+      example:
+        "To damn with faint praise is the surest way to end a career without ever saying so.",
     },
     {
       en: "the irony is not lost on me",
       translation: "иронию я оценил",
-      example: "I spent the morning warning people about exactly this, so the irony is not lost on me.",
-    },
-    {
-      en: "a wilful misreading",
-      translation: "намеренное искажение смысла",
-      example: "Calling the memo a resignation was a wilful misreading of four perfectly plain sentences.",
-    },
-    {
-      en: "under the guise of",
-      translation: "под видом",
-      example: "The restructuring arrived under the guise of a simplification nobody had requested.",
+      example:
+        "I spent the morning warning people about exactly this, so the irony is not lost on me.",
     },
     {
       en: "a studied indifference",
       translation: "нарочитое безразличие",
-      example: "He answered every question, and a studied indifference to the results convinced nobody.",
+      example:
+        "He answered every question, and a studied indifference to the results convinced nobody.",
     },
     {
       en: "a token gesture",
@@ -108,29 +223,16 @@ export const C2_LESSON: TrialLesson = {
       example: "Free coffee in the break room is a token gesture next to a pay freeze.",
     },
     {
-      en: "with a straight face",
-      translation: "с невозмутимым видом",
-      example: "He said the deadline had always been realistic, and he said it with a straight face.",
-    },
-    {
       en: "a qualified success",
       translation: "успех с оговорками",
-      example: "The pilot was a qualified success, which is what people say when they mean it failed.",
+      example:
+        "The pilot was a qualified success, which is what people say when they mean it failed.",
     },
     {
-      en: "to rue the day",
-      translation: "проклинать тот день",
-      example: "They were warned they would come to rue the day the apology was written by lawyers.",
-    },
-    {
-      en: "an air of injured innocence",
-      translation: "вид оскорблённой невинности",
-      example: "She met every question with an air of injured innocence and answered none of them.",
-    },
-    {
-      en: "beyond reproach",
-      translation: "безупречный",
-      example: "Nothing in his conduct was beyond reproach, though nothing in it was provable either.",
+      en: "with a straight face",
+      translation: "с невозмутимым видом",
+      example:
+        "He said the deadline had always been realistic, and he said it with a straight face.",
     },
   ],
   dialogue: {
@@ -163,27 +265,11 @@ export const C2_LESSON: TrialLesson = {
       },
       {
         speaker: "Iris",
-        text: "Do you think it was a wilful misreading of the last chapter, or did they just stop at page two hundred?",
-      },
-      {
-        speaker: "Pavel",
-        text: "Neither. It is a studied indifference: they read all of it and were careful to sound unmoved.",
-      },
-      {
-        speaker: "Iris",
-        text: "If they had hated it properly we could use that. Nobody can quote a lukewarm review on a poster.",
+        text: "It is a studied indifference: they read all of it and were careful to sound unmoved.",
       },
       {
         speaker: "Pavel",
         text: "Then quote myself and be done. My line was faintly damning too, and I wrote it with a straight face.",
-      },
-      {
-        speaker: "Iris",
-        text: "You are enjoying this far more than the situation warrants.",
-      },
-      {
-        speaker: "Pavel",
-        text: "I am. It is the only revenge available to a man whose prose has just been called restrained.",
       },
     ],
   },
@@ -213,7 +299,7 @@ export const C2_LESSON: TrialLesson = {
     contrasts: [
       {
         target: "It was a qualified success. (flat fall)",
-        contrast: "It was a qualified succèss. (final rise)",
+        contrast: "It was a qualified success. (final rise)",
         note: "The flat fall reads as a verdict; lifting the final rise leaves the door open and sounds sincere.",
       },
       {
@@ -225,11 +311,6 @@ export const C2_LESSON: TrialLesson = {
         target: "The irony is not lost on me.",
         contrast: "The irony is not lost on ME.",
         note: "Neutral pitch claims the irony; a heavy final stress means the speaker believes the other person missed it.",
-      },
-      {
-        target: "A wry smile, and nothing more.",
-        contrast: "A wry smile, and NOTHING more.",
-        note: "The downward narrow range keeps it dry; the wide stressed nothing turns it into a complaint.",
       },
     ],
   },
@@ -253,22 +334,13 @@ export const C2_LESSON: TrialLesson = {
       answer: "His interest in the numbers is meticulous.",
     },
     {
-      kind: "gap",
-      prompt:
-        "Calling the draft 'surprisingly clean' was a ___ compliment, and he took it as the insult it was.",
-      answer: "backhanded",
-      hint: "it praises and wounds at once",
-    },
-    {
       kind: "match",
       prompt: "Match each phrase to the judgement it hides.",
       pairs: [
         ["a token gesture", "this costs them nothing"],
         ["a qualified success", "it did not work and nobody will say so"],
-        ["beyond reproach", "no fault is findable, which is its own suspicious thing"],
-        ["a wilful misreading", "they understood perfectly and chose otherwise"],
         ["a studied indifference", "the calm is a performance"],
-        ["an air of injured innocence", "the protest is doing the work of a defence"],
+        ["a backhanded compliment", "it praises and wounds at once"],
       ],
     },
     {
@@ -283,36 +355,42 @@ export const C2_LESSON: TrialLesson = {
       ],
       answer: 2,
     },
-    {
-      kind: "gap",
-      prompt:
-        "The restructuring arrived under the ___ of simplification, which fooled nobody in engineering.",
-      answer: "guise",
-      hint: "a disguise worn by a decision",
-    },
   ],
   production: {
     instruction:
-      "Give me two verdicts on the same thing — a film, a manager, a policy you have lived with — one where you are being kind and one where you are being exact. Then tell me which one you would say to their face and why.",
+      "Give me two verdicts on the same thing, a film, a manager, or a policy you have lived with, one where you are being kind and one where you are being exact. Then tell me which one you would say to their face and why.",
     writtenInstruction:
-      "Write two verdicts on the same thing — a film, a manager, a policy you have lived with — one where you are being kind and one where you are being exact. Then name the one you would say to their face, and why.",
+      "Write two verdicts on the same thing, a film, a manager, or a policy you have lived with, one where you are being kind and one where you are being exact. Then name the one you would say to their face, and why.",
     requirements: [
       "Use three phrases from the list, and keep their tone intact rather than softening them.",
       "Mark your pitch range on at least one line: say it twice, once flat and once wide, and tell me which you mean.",
       "No new grammar. Keep the structures plain and let the vocabulary carry the judgement.",
     ],
     model:
-      "Kindly: the project was a qualified success, and the team learned a great deal from it. Exactly: it was a token gesture dressed up as a strategy, and the people who had to deliver it will rue the day it was approved. I would say the first to his face and the second to the people who have to live with it, and the irony is not lost on me that both are true.",
+      "The policy was a qualified success, which is what people say when they mean it cost more than it returned. Read plainly, it sounds like a verdict; said warmly, it sounds like a man being generous with someone else's money. I would send the exact one to the committee and the kind one to the people who have to run it, and I would know exactly which of the two I was buying.",
   },
   wrapUp: {
     achieved:
-      "You can now separate two correct options by tone rather than by rule, and you can hear your own pitch range decide whether an understatement lands as dry or as hostile.",
+      "The student can name the judgement a near-synonym makes, hear where a collocation is barred, and use pitch rather than volume to carry irony.",
     nextStep:
-      "Take the two verdicts from the production task and write them as a sixty-word review, then read it aloud and mark every word you would not defend in print.",
+      "Write three verdicts on the same thing, one per register, and mark which word is doing the judging in each.",
     watchFor: [
-      "Near-synonym substitution that passes every grammar check: critical for damning, indifferent for studied, praise for faint praise.",
-      "Collocation restriction ignored in the other direction — a correct connotation attached to a noun it will not keep company with.",
-      "Flat, narrow pitch on everything, which turns deliberate understatement into either sarcasm or vagueness without the student noticing.",
+      "Reaching for the neutral word under pressure, which erases the judgement instead of delivering it.",
+      "Collocations that are grammatically legal and idiomatically absent, missed because the student reasons from meaning.",
+      "Carrying the pitch fall too hard to the bottom, which turns understatement into hostility.",
+    ],
+  },
+  playbook: {
+    opening:
+      "Thanks for making the time. We've got twenty minutes, and I'm going to teach rather than interview you, so you'll be doing most of the talking. This is a level where being understood stops being the problem and being understood exactly becomes it. If I go too fast, interrupt me in English or Russian.",
+    closing:
+      "Here's where that puts you: you can already hear that two correct words are not the same word, which is the whole of C2 vocabulary work. What is still costing you is the neutral word arriving first under pressure. I'll send the worksheet tonight, and a full lesson is forty minutes, so there is twice the practice in it and a second production task.",
+    correction:
+      "Correct in one wave at the end of a stage, and only where the wording changed the meaning: a near-synonym that delivered the wrong judgement, a collocation nobody says, and pitch that turned a verdict into a compliment. Leave grammar alone unless it obscures the judgement, and never correct during the final two versions.",
+    onScreen: [
+      "This playbook, on the stage the student is on.",
+      "The vocabulary table, so the phrases are visible while they speak.",
+      "A blank side panel for the four pairs, sorted by the student.",
     ],
   },
 };

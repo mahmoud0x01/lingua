@@ -89,7 +89,14 @@ export interface TrialLesson {
   title: string;
   /** One sentence, second person: what the student walks away able to do. */
   promise: string;
-  /** Realistic teaching time in minutes for this lesson. */
+  /**
+   * Teaching time in minutes. Always 20 for a trial lesson.
+   *
+   * A trial is the sample, not the product. Twenty minutes is enough to teach
+   * one point properly and prove the tutor is worth paying for; anything
+   * longer stops being a sample and starts competing with the paid lesson,
+   * which is forty minutes. The stage minutes must sum to exactly this.
+   */
   durationMin: number;
   /**
    * What the level actually means in practice, in one sentence the tutor can
@@ -121,6 +128,8 @@ export interface TrialLesson {
   production: ProductionTask;
   /** How to wrap up: what to review, what to set, what to watch for. */
   wrapUp: WrapUp;
+  /** The call as a runnable script: opening, closing, correction policy. */
+  playbook: LessonPlaybook;
 }
 
 /**
@@ -150,6 +159,56 @@ export interface ProductionTask {
   model: string;
 }
 
+/**
+ * What the tutor actually says during one stage, word for word.
+ *
+ * `LessonStage.teacher` describes the activity — "put two events on the board
+ * out of order". That is a note to yourself, not something you can say with a
+ * student listening. A live call needs three different things: the exact words
+ * that open the stage, the one question that tells you whether it landed, and a
+ * simpler version to drop to when the answer is a shrug. Those cannot be
+ * derived from the activity description without producing filler, so they are
+ * authored per stage.
+ */
+export interface StageScript {
+  /** The opening words for this stage, said verbatim. */
+  say: string;
+  /** The single question that shows the stage landed. One question, not three. */
+  ask: string;
+  /** What to drop to when the student gives nothing back. */
+  ifStuck: string;
+  /**
+   * The teaching itself, as 2–4 points in order.
+   *
+   * These are the sentences the tutor says *after* `say`, to make the point
+   * land: one idea each, in the order the student needs them, written so they
+   * can be read aloud without editing. They are not a summary of the stage —
+   * a summary is useless in the room, because the tutor already knows what the
+   * stage is about.
+   */
+  explain: string[];
+  /** The quick check done aloud before moving on. */
+  practice: MiniPractice;
+}
+
+/**
+ * The mini practice that closes a section.
+ *
+ * A 45-minute call that only talks at the student loses them by minute twenty.
+ * Each stage therefore ends with a short spoken drill — three to five items,
+ * no paper, no writing — that proves the point landed before the tutor moves
+ * on. Answers are separate so a presenter view can hide them while the student
+ * is looking at the screen.
+ */
+export interface MiniPractice {
+  /** Spoken instruction that starts the drill. */
+  instruction: string;
+  /** 3–5 short items the student completes aloud, one at a time. */
+  items: string[];
+  /** Model answer per item, same index. Tutor-facing, never shown by default. */
+  answers: string[];
+}
+
 /** One phase of a 45-minute lesson, with the time it should take. */
 export interface LessonStage {
   /** e.g. "Warm-up", "Present", "Controlled practice". */
@@ -160,6 +219,28 @@ export interface LessonStage {
   teacher: string;
   /** What the student is expected to be doing. */
   student: string;
+  /** The speakable layer: what to say, what to ask, where to fall back to. */
+  script: StageScript;
+}
+
+/**
+ * The trial call as a running script rather than a list of activities.
+ *
+ * This is the difference between a lesson plan and a playbook: the opening is
+ * the literal first thing the tutor says, so a call never starts with an
+ * awkward silence, and the correction policy is decided in advance rather than
+ * improvised — which is when tutors either over-correct a nervous stranger or
+ * correct nothing and lose the sale.
+ */
+export interface LessonPlaybook {
+  /** Verbatim first words. Must work with no warm-up conversation. */
+  opening: string;
+  /** Verbatim close, including how the trial is framed as a next step. */
+  closing: string;
+  /** What to correct during the call, and what to let go for now. */
+  correction: string;
+  /** What has to be visible on the shared screen before the call starts. */
+  onScreen: string[];
 }
 
 /**

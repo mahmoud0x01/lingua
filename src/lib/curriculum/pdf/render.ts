@@ -445,8 +445,8 @@ function drawStages(
     const leftHeight = nameLines.length * 11 + 11; // name lines + the minutes line
     const rightHeight = teacherLines.length * 11.5 + studentLines.length * 11;
     const rowHeight = Math.max(leftHeight, rightHeight) + 14;
-    // The row rule is 8pt above the first baseline and must be reserved with the
-    // row, or a page break draws it above the top margin.
+    // The row rule is 8pt above the first baseline, reserved together with the
+    // row so a page break cannot draw it above the top margin.
     next = reserve(next, rowHeight + 8);
     // Same ordering rule as the vocab table: move the row down rather than
     // clamping the rule onto its baseline after a page break.
@@ -465,6 +465,11 @@ function drawStages(
     }
     setText(doc, 8.4, MUTED);
     doc.text(`${row.minutes} min`, MARGIN.left, leftY);
+    // The minutes line is the last baseline in the left column; the next row
+    // must clear whichever column is taller. Advancing by the right column
+    // alone put the following row's rule straight through this line whenever
+    // the stage name wrapped and the teacher note did not.
+    const leftEnd = leftY + 11;
 
     let y = next.y;
     setText(doc, 9.4, INK);
@@ -477,7 +482,13 @@ function drawStages(
       doc.text(line, colTeacher, y);
       y += 11;
     }
-    next = { ...next, y: y + 8 };
+    next = { ...next, y: Math.max(leftEnd, y) + 8 };
+    // `leftEnd` is one line below the last minutes baseline, so the next row's
+    // rule lands 3pt under it rather than 8. That is inside the 11pt line box
+    // and not a collision, but it is tight — the reservation above must cover
+    // whichever column is actually taller, not the nominal `rowHeight`. See
+    // "never draws a rule through a line of text" in `render.test.ts`, which is
+    // what caught this when the lessons were cut and rows grew shorter.
   }
   return next;
 }

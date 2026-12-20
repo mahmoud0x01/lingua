@@ -9,6 +9,7 @@ import { Calendar } from "@/pages/Calendar";
 import { Payments } from "@/pages/Payments";
 import { Trials } from "@/pages/Trials";
 import { Materials } from "@/pages/Materials";
+import { Teach } from "@/pages/Teach";
 import { StudyPlans } from "@/pages/StudyPlans";
 import { Analytics } from "@/pages/Analytics";
 import { Settings } from "@/pages/Settings";
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="payments" element={<Payments />} />
         <Route path="trials" element={<Trials />} />
         <Route path="materials" element={<Materials />} />
+        <Route path="teach/:level" element={<Teach />} />
         <Route path="plans" element={<StudyPlans />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="exam-results" element={<ExamResults />} />

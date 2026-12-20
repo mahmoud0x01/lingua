@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { CEFR_LEVELS } from "@/types";
 import { TRIAL_LESSONS, lessonFor } from "./index";
 import { buildHomework } from "./homework";
@@ -30,7 +32,35 @@ describe("trial lesson library", () => {
     }
   });
 
+  it("does not put every correct choice answer in the same slot", () => {
+    // A lesson now carries one or two choice items, so "vary inside one
+    // lesson" is impossible to satisfy honestly. The real risk is library-wide:
+    // if every correct option sits at index 2, a student who never reads the
+    // options still scores, and the exercises stop measuring anything.
+    const correct = CEFR_LEVELS.flatMap((level) =>
+      TRIAL_LESSONS[level].exercises.flatMap((exercise) =>
+        exercise.kind === "choice" ? [exercise.answer] : [],
+      ),
+    );
+    expect(correct.length).toBeGreaterThan(0);
+    expect(new Set(correct).size, `all choice answers share one slot: ${correct}`).toBeGreaterThan(
+      1,
+    );
+  });
+
   describe.each(lessons)("%s lesson", (level, lesson: TrialLesson) => {
+    it("does not repeat one choice answer slot inside the lesson", () => {
+      // The library-wide check above is satisfied by two levels agreeing and
+      // the rest differing, so a single lesson can still put both of its
+      // correct options in the same slot. Two items in a row answered at index
+      // 1 teaches the student to pick the second option and stop reading.
+      const slots = lesson.exercises.flatMap((exercise) =>
+        exercise.kind === "choice" ? [exercise.answer] : [],
+      );
+      if (slots.length < 2) return;
+      expect(new Set(slots).size, `${level} repeats choice slot ${slots}`).toBe(slots.length);
+    });
+
     it("has a real title and promise", () => {
       expect(lesson.level).toBe(level);
       expect(lesson.title.trim().length).toBeGreaterThan(3);
@@ -39,15 +69,17 @@ describe("trial lesson library", () => {
     });
 
     it("has a plausible duration", () => {
-      expect(lesson.durationMin).toBeGreaterThanOrEqual(20);
-      expect(lesson.durationMin).toBeLessThanOrEqual(60);
+      // Twenty minutes, fixed. A trial longer than this stops sampling the
+      // teaching and starts giving away the paid lesson.
+      expect(lesson.durationMin).toBe(20);
     });
 
-    it("teaches a full vocabulary set, not a taster", () => {
-      // Eight words is a preview; a paid trial lesson has to give the student
-      // enough to feel they learned something. Twelve is the floor.
-      expect(lesson.vocab.length).toBeGreaterThanOrEqual(12);
-      expect(lesson.vocab.length).toBeLessThanOrEqual(16);
+    it("teaches a usable vocabulary set for twenty minutes", () => {
+      // Eight is enough for a real point if the chunks carry prepositions;
+      // ten is the ceiling, because a set the student cannot revisit in one
+      // half-hour review is a set they will not learn.
+      expect(lesson.vocab.length).toBeGreaterThanOrEqual(8);
+      expect(lesson.vocab.length).toBeLessThanOrEqual(10);
     });
 
     it("gives every vocabulary item a transliteration-bearing gloss", () => {
@@ -79,8 +111,11 @@ describe("trial lesson library", () => {
     it("has a two-speaker dialogue of real length", () => {
       const speakers = new Set(lesson.dialogue.lines.map((line) => line.speaker));
       expect(speakers.size).toBe(2);
-      expect(lesson.dialogue.lines.length).toBeGreaterThanOrEqual(8);
-      expect(lesson.dialogue.lines.length).toBeLessThanOrEqual(12);
+      // Six lines is a story; four is an example. A 20-minute trial still
+      // needs the student to hear the target grammar used by someone else
+      // before producing it.
+      expect(lesson.dialogue.lines.length).toBeGreaterThanOrEqual(6);
+      expect(lesson.dialogue.lines.length).toBeLessThanOrEqual(10);
       expect(lesson.dialogue.setting.trim().length).toBeGreaterThan(0);
       for (const line of lesson.dialogue.lines) {
         expect(line.text.trim().length).toBeGreaterThan(0);
@@ -111,14 +146,20 @@ describe("trial lesson library", () => {
       expect(withWrong.length, "at most one counter-example").toBeLessThanOrEqual(1);
     });
 
-    it("has exactly six exercises across at least three kinds", () => {
-      expect(lesson.exercises).toHaveLength(6);
+    it("has exactly four exercises across at least three kinds", () => {
+      // Four, not six: the worksheet is the follow-up to a 20-minute call, so
+      // it has to be finishable in one sitting. Three kinds is the floor
+      // because a single kind turns practice into a pattern the student can
+      // complete without reading.
+      expect(lesson.exercises).toHaveLength(4);
       const kinds = new Set(lesson.exercises.map((exercise) => exercise.kind));
       expect(kinds.size).toBeGreaterThanOrEqual(3);
     });
 
-    it("spends real teaching time, because 45 minutes is the product", () => {
-      expect(lesson.durationMin).toBeGreaterThanOrEqual(40);
+    it("spends real teaching time, because 20 minutes is the whole sample", () => {
+      // Twenty minutes of *teaching*, not twenty minutes of conversation. The
+      // stage plan is what proves the difference, so it is asserted below.
+      expect(lesson.durationMin).toBe(20);
     });
 
     it("plans its stages so the minutes add up to the lesson", () => {
@@ -126,12 +167,93 @@ describe("trial lesson library", () => {
       // for a tutor to discover the material is fiction mid-call.
       const total = lesson.stages.reduce((sum, stage) => sum + stage.minutes, 0);
       expect(total).toBe(lesson.durationMin);
-      expect(lesson.stages.length).toBeGreaterThanOrEqual(5);
+      // Four phases: warm-up, presentation, production, wrap. Five or more
+      // cannot fit twenty minutes without one of them becoming a mention.
+      expect(lesson.stages.length).toBeGreaterThanOrEqual(4);
+      expect(lesson.stages.length).toBeLessThanOrEqual(5);
       for (const stage of lesson.stages) {
         expect(stage.name.trim().length).toBeGreaterThan(0);
         expect(stage.minutes).toBeGreaterThan(0);
         expect(stage.teacher.trim().length).toBeGreaterThan(10);
         expect(stage.student.trim().length).toBeGreaterThan(5);
+      }
+    });
+
+    it("gives every stage something the tutor can actually say out loud", () => {
+      // `teacher` describes the activity; it is not speakable with a student
+      // listening. The whole trial-call playbook rests on this layer, so a
+      // missing or lazy script is a silent regression to an unusable sheet.
+      for (const stage of lesson.stages) {
+        const { say, ask, ifStuck } = stage.script;
+        expect(say.trim().length, `say: ${stage.name}`).toBeGreaterThan(40);
+        expect(ifStuck.trim().length, `ifStuck: ${stage.name}`).toBeGreaterThan(20);
+
+        // Exactly one question: a tutor reading a list of three under pressure
+        // picks one at random and loses the thread.
+        expect(ask.trim().endsWith("?"), `ask ends with ?: ${stage.name}`).toBe(true);
+        expect((ask.match(/\?/g) ?? []).length, `ask: ${stage.name}`).toBe(1);
+
+        // The fallback has to be a different, easier move — not the same
+        // instruction restated, which is what a hurried author produces.
+        expect(ifStuck, `ifStuck differs from say: ${stage.name}`).not.toBe(say);
+
+        // Third person in the speakable layer means the activity description
+        // leaked into the script.
+        for (const line of [say, ask, ifStuck]) {
+          expect(line, `stage ${stage.name} is written to the tutor, not the student`).not.toMatch(
+            /\bthe student\b/i,
+          );
+        }
+      }
+    });
+
+    it("makes every stage teachable, not just describable", () => {
+      // `say` opens the stage; these two carry the actual teaching and the
+      // check that it landed. Without them the tutor has an activity and no
+      // lesson, which is the failure this whole layer exists to prevent.
+      for (const stage of lesson.stages) {
+        const { explain, practice } = stage.script;
+
+        expect(explain.length, `explain: ${stage.name}`).toBeGreaterThanOrEqual(2);
+        expect(explain.length, `explain: ${stage.name}`).toBeLessThanOrEqual(4);
+        for (const point of explain) {
+          // A one-word point is a heading, not something to say out loud.
+          expect(point.trim().length, `explain point: ${stage.name}`).toBeGreaterThan(30);
+          expect(point, `explain is written to the tutor: ${stage.name}`).not.toMatch(
+            /\bthe student\b/i,
+          );
+        }
+
+        expect(practice.instruction.trim().length, `instruction: ${stage.name}`).toBeGreaterThan(
+          15,
+        );
+        // Three is the minimum that shows a pattern; five is the most a
+        // student will attempt aloud before the stage needs to move on.
+        expect(practice.items.length, `items: ${stage.name}`).toBeGreaterThanOrEqual(3);
+        expect(practice.items.length, `items: ${stage.name}`).toBeLessThanOrEqual(5);
+        // The key is indexed against the items. A mismatch shows the tutor an
+        // answer for a question the student was never asked.
+        expect(
+          practice.answers.length,
+          `answers do not line up with items: ${stage.name}`,
+        ).toBe(practice.items.length);
+        for (const answer of practice.answers) {
+          expect(answer.trim().length, `answer: ${stage.name}`).toBeGreaterThan(0);
+        }
+      }
+    });
+
+    it("scripts the call's opening, close and correction policy", () => {
+      const { opening, closing, correction, onScreen } = lesson.playbook;
+      // Long enough to be the literal first thing said, rather than "Hi, so…".
+      expect(opening.trim().length, "opening").toBeGreaterThan(80);
+      expect(closing.trim().length, "closing").toBeGreaterThan(100);
+      // The policy has to decide both what to correct and what to leave.
+      expect(correction.trim().length, "correction").toBeGreaterThan(80);
+      expect(onScreen.length, "onScreen").toBeGreaterThanOrEqual(2);
+      expect(onScreen.length, "onScreen").toBeLessThanOrEqual(4);
+      for (const item of onScreen) {
+        expect(item.trim().length).toBeGreaterThan(0);
       }
     });
 
@@ -195,13 +317,6 @@ describe("trial lesson library", () => {
       }
     });
 
-    it("varies which choice option is correct", () => {
-      const indices = lesson.exercises
-        .filter((exercise) => exercise.kind === "choice")
-        .map((exercise) => (exercise.kind === "choice" ? exercise.answer : -1));
-      expect(new Set(indices).size, "all choice answers share an index").toBeGreaterThan(1);
-    });
-
     it("has distinct match columns that carry no duplicate entries", () => {
       for (const exercise of lesson.exercises) {
         if (exercise.kind !== "match") continue;
@@ -217,7 +332,7 @@ describe("trial lesson library", () => {
       }
     });
 
-    it("has a non-empty transform answer", () => {
+    it("has a non-empty transform answer when the lesson carries one", () => {
       for (const exercise of lesson.exercises) {
         if (exercise.kind !== "transform") continue;
         expect(exercise.answer.trim().length).toBeGreaterThan(0);
@@ -226,7 +341,7 @@ describe("trial lesson library", () => {
 
     it("produces a homework sheet with no answers on it", () => {
       const homework = buildHomework(lesson);
-      expect(homework.exercises).toHaveLength(6);
+      expect(homework.exercises).toHaveLength(lesson.exercises.length);
       const serialised = JSON.stringify(homework);
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "gap") {
@@ -236,5 +351,26 @@ describe("trial lesson library", () => {
       expect(homework.writing.sentenceCount).toBeGreaterThan(0);
       expect(homework.writing.support.length).toBeGreaterThan(0);
     });
+  });
+
+  it("keeps the authoring standard describing the lesson that actually ships", () => {
+    // AUTHORING.md is binding: the next author reads it instead of the tests.
+    // When the format was cut from 45 minutes to 20, the doc still said 45,
+    // twelve words and six exercises for a while — every one of those numbers
+    // would have failed the assertions above. Pinning the doc to the code is
+    // the only way that drift cannot happen silently again.
+    const doc = readFileSync(
+      resolve(__dirname, "lessons/AUTHORING.md"),
+      "utf8",
+    );
+    const sample = TRIAL_LESSONS.B1;
+
+    expect(doc).toContain(`\`durationMin\` is **${sample.durationMin}**`);
+    expect(doc).toContain(`exactly **${sample.exercises.length}**`);
+    expect(doc).toContain(`**${sample.vocab.length}** items`);
+    expect(doc).toContain(`**${sample.dialogue.lines.length}** lines`);
+    expect(doc, "the old 45-minute contract is still in the doc").not.toContain(
+      "`durationMin` is **45**",
+    );
   });
 });

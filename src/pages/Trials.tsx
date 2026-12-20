@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { GraduationCap, MousePointerClick, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { GraduationCap, MousePointerClick, Pencil, PlayCircle, Plus, Trash2, UserRound } from "lucide-react";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
 import {
   Avatar,
@@ -472,6 +472,16 @@ function LessonPreview({ level }: { level: CEFRLevel }) {
       <p className="mt-1 text-[10.5px] text-ink/45 tabular">
         {lesson.durationMin} min · {lesson.vocab.length} words · {lesson.exercises.length} exercises
       </p>
+      {/* The reason a level gets assigned at all: one click to the lesson, so a
+          trial call can be taught from this screen instead of via a PDF. */}
+      <Link
+        to={`/teach/${level}`}
+        title={`Open the ${level} lesson to teach now`}
+        className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-full bg-[#e65f2b1f] px-2 py-1 text-[11px] font-semibold text-brand transition hover:bg-[#e65f2b2e] active:scale-[0.98]"
+      >
+        <PlayCircle className="size-3" aria-hidden="true" />
+        Teach this lesson
+      </Link>
     </div>
   );
 }

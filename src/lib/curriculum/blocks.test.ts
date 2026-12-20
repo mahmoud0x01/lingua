@@ -16,11 +16,43 @@ const lesson: TrialLesson = {
   level: "B1",
   title: "Probe lesson",
   promise: "Probe promise.",
-  durationMin: 45,
+  durationMin: 20,
   focus: "Probe focus that explains the level in one sentence.",
   stages: [
-    { name: "Warm-up", minutes: 5, teacher: "Ask about the week.", student: "Answers freely." },
-    { name: "Present", minutes: 12, teacher: "Model the form.", student: "Takes notes." },
+    {
+      name: "Warm-up",
+      minutes: 5,
+      teacher: "Ask about the week.",
+      student: "Answers freely.",
+      script: {
+        say: "Tell me one thing from your week.",
+        ask: "What happened first?",
+        ifStuck: "One sentence only.",
+        explain: ["Probe explain point long enough to be speakable aloud.", "A second probe point."],
+        practice: {
+          instruction: "Probe instruction.",
+          items: ["One", "Two", "Three"],
+          answers: ["Uno", "Dos", "Tres"],
+        },
+      },
+    },
+    {
+      name: "Present",
+      minutes: 15,
+      teacher: "Model the form.",
+      student: "Takes notes.",
+      script: {
+        say: "Listen to two sentences.",
+        ask: "Which one is earlier?",
+        ifStuck: "Say it with 'before'.",
+        explain: ["Probe explain point long enough to be speakable aloud.", "A second probe point."],
+        practice: {
+          instruction: "Probe instruction.",
+          items: ["One", "Two", "Three"],
+          answers: ["Uno", "Dos", "Tres"],
+        },
+      },
+    },
   ],
   vocab: [
     { en: "probe", translation: "проба", example: "This is a probe — with an em dash." },
@@ -61,6 +93,12 @@ const lesson: TrialLesson = {
     achieved: "You can narrate a regret.",
     nextStep: "Write six sentences about a decision.",
     watchFor: ["Dropping -ed", "Using the present for past events"],
+  },
+  playbook: {
+    opening: "Let's start with one decision you regret.",
+    closing: "That's the hour. I'll send the worksheet.",
+    correction: "Correct only what blocks meaning.",
+    onScreen: ["This playbook."],
   },
 };
 

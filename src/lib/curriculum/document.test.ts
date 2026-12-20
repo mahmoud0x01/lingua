@@ -62,7 +62,9 @@ describe("lesson document", () => {
   it("numbers every exercise from one, in lesson order", () => {
     const doc = buildLessonDocument(TRIAL_LESSONS.B2);
     const exercises = doc.blocks.filter((block) => block.type === "exercise");
-    expect(exercises).toHaveLength(6);
+    // Derived from the lesson: a trial now carries four exercises, and pinning
+    // the number here would make every future cut look like a bug.
+    expect(exercises).toHaveLength(TRIAL_LESSONS.B2.exercises.length);
     exercises.forEach((block, index) => {
       if (block.type !== "exercise") throw new Error("expected exercise");
       expect(block.number).toBe(index + 1);
@@ -73,7 +75,27 @@ describe("lesson document", () => {
     const doc = buildLessonDocument(TRIAL_LESSONS.A1);
     const answers = doc.blocks.find((block) => block.type === "answers");
     if (answers?.type !== "answers") throw new Error("expected answers");
-    expect(answers.entries).toHaveLength(6);
+
+    // Not `lesson.exercises.length`. `answerKey` maps over that same array, so
+    // a length comparison agrees with itself no matter what the entries say —
+    // it would pass on four empty strings. Pinning each entry to the exercise's
+    // own answer is what turns this into a check.
+    const source = TRIAL_LESSONS.A1.exercises;
+    expect(answers.entries).toHaveLength(source.length);
+    source.forEach((exercise, index) => {
+      const entry = answers.entries[index] ?? "";
+      expect(entry.startsWith(`${index + 1}. `), `answer ${index + 1} is not numbered`).toBe(true);
+      const expected =
+        exercise.kind === "choice"
+          ? (exercise.options[exercise.answer] ?? "")
+          : exercise.kind === "match"
+            ? (exercise.pairs[0]?.[0] ?? "")
+            : exercise.answer;
+      expect(expected.length, `exercise ${index + 1} has no answer to key`).toBeGreaterThan(0);
+      expect(entry, `answer ${index + 1} does not carry its exercise's answer`).toContain(
+        expected,
+      );
+    });
   });
 
   it("names the file after the level and lesson", () => {

@@ -5,14 +5,46 @@ lesson file — a lesson that fails these assertions ships as a broken PDF.
 
 ## Shape
 
-- `durationMin` is **45**. `stages` must sum to exactly `durationMin` and have
-  **at least five** phases. This is the spine of the document; the tutor reads
-  it mid-call.
-- `vocab`: **12–16** items. Eight is a taster, not a lesson.
-- `dialogue`: exactly two speakers, **8–12** lines.
+A trial lesson is **20 minutes**. That is the product: the sample that wins the
+student, not the lesson they pay for. The 40-minute lessons are a separate,
+later deliverable and are not in this repo yet.
+
+- `durationMin` is **20**. `stages` must sum to exactly `durationMin` and have
+  **four or five** phases. This is the spine of the document; the tutor reads it
+  mid-call.
+- `vocab`: **9** items (8–10 accepted). Every item must be used somewhere in the
+  lesson — the dialogue, an exercise, or a stage's practice — because a word that
+  appears nowhere is a word the student never meets twice.
+- `dialogue`: exactly two speakers, **8** lines (6–10 accepted).
 - `grammar.examples`: 2–3 items, **at most one** carrying `wrong`.
-- `exercises`: exactly **6**, across **at least three** kinds.
-- `pronunciation.contrasts`: at least **3**.
+- `exercises`: exactly **4**, across **at least three** kinds.
+- `pronunciation.contrasts`: **3** items.
+
+Cutting a lesson to fit is a content decision, not a number. Cut the second
+example, not the explanation; never pad a stage to reuse material that no longer
+fits the clock.
+
+## The teachable layer
+
+Every stage carries `script`, and `script` has five required parts. This layer is
+the reason the sheet exists: the tutor reads it aloud, on a shared screen, with
+the student listening.
+
+- `say` — the opening words of the stage, verbatim.
+- `ask` — **one** question that shows the stage landed. Exactly one `?`.
+- `ifStuck` — the easier move when the answer is a shrug. Must differ from `say`.
+- `explain` — 2–4 points, each a complete sentence, in the order the student
+  needs them. This is the teaching, not a description of the activity. If a point
+  would fit any lesson, it is not teaching this one.
+- `practice` — the drill that closes the stage: `instruction`, 3–5 `items`, and
+  `answers` with the **same length and index** as `items`.
+
+`answers` are for the tutor and are hidden behind a disclosure in the sheet. A
+mismatch shows you an answer to a question the student was never asked.
+
+Nothing in the speakable layer may contain "the student" — that phrasing means
+an activity note leaked into something meant to be said out loud.
+
 
 ## Voice
 
@@ -104,4 +136,25 @@ point, and it never contains "tell me", "give me", a time limit, or a notes ban.
 Write it as an instruction to the reader: "Describe a day that went wrong and
 ended better than you expected." Both fields are required, because a level that
 omits the written form silently prints the spoken one.
+
+## The playbook: the call, not the lesson
+
+`playbook` is the only part of the file that describes the *call* rather than the
+teaching. It is what turns a plan into something a tutor can run at 20:00 on a
+Tuesday without preparing.
+
+- `opening` — the literal first thing said, including the time frame. Say
+  twenty minutes, not forty-five: the student should know what they bought.
+- `closing` — what to say before hanging up: where the student now stands, the
+  one thing still costing them, and the next step. This is where the trial earns
+  its keep, so it names the paid lesson's length honestly.
+- `correction` — the policy, not a platitude. Which errors you correct, which you
+  deliberately ignore, and when. "Correct only what blocks meaning" is not a
+  policy; it tells the tutor nothing about what to do in the moment.
+- `onScreen` — 2–4 things that should be visible before the first word. Anything
+  you would otherwise scramble for mid-call.
+
+The close must match the cut. A 20-minute lesson whose closing still references
+forty-five minutes tells the student the material is thinner than promised.
+
 

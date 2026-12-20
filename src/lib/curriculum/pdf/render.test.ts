@@ -103,7 +103,7 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
     expect(material().pages.length).toBeGreaterThan(1);
   });
 
-  it("holds the page contract: material 4, homework 2", () => {
+  it("holds the page contract: material 3, homework 2", () => {
     // Page count is the one assertion that can see an orphaned trailing line.
     // Every glyph is present, every run is inside the margins and nothing
     // overlaps — yet C2's homework once pushed its closing note onto a third
@@ -111,8 +111,14 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
     // margin and glyph checks all passed on that document, so only this pins
     // the shape of the worksheet. A change that genuinely adds a page should
     // update this contract deliberately, not silently.
+    //
+    // Retuned for the 20-minute trial: four exercises and nine words instead
+    // of six and thirteen. Both documents still span more than one page, which
+    // the assertion below keeps honest — a material sheet collapsing to a
+    // single page would mean the lesson lost its teaching notes, not that the
+    // layout improved.
     for (const result of [material(), homework()]) {
-      const expected = result.kind === "material" ? 4 : 2;
+      const expected = result.kind === "material" ? 3 : 2;
       expect(
         result.pages.length,
         `${result.doc.meta.level} ${result.kind} is ${result.pages.length} pages, expected ${expected}`,
@@ -132,43 +138,29 @@ describe.each(CEFR_LEVELS)("PDF export at %s", (level: CEFRLevel) => {
 
   it("keeps the lesson's own punctuation verbatim", () => {
     // Derived from the document the renderer was handed, never hand-typed.
-    // Every block that carries prose the renderer draws as body text is
-    // scanned, including the plan, the production task and the close — after
-    // the lessons were rewritten the em dashes moved there.
+    //
+    // This walks every string leaf of the blocks rather than a hand-listed set
+    // of fields. The previous version named the fields it expected to carry an
+    // em dash, and when the lessons were recut the dashes moved into the
+    // speakable layer — so the test silently found nothing to check and failed
+    // on non-vacuity instead of on a lost glyph. A structural sweep cannot go
+    // stale when the document shape changes.
     const candidates: string[] = [];
-    for (const block of material().doc.blocks) {
-      if (block.type === "paragraph" || block.type === "note" || block.type === "subtitle") {
-        if (nonAsciiPunctuation(block.text)) candidates.push(normalise(block.text));
+    const walk = (value: unknown): void => {
+      if (typeof value === "string") {
+        if (nonAsciiPunctuation(value)) candidates.push(normalise(value));
+        return;
       }
-      if (block.type === "grammar") {
-        for (const example of block.examples) {
-          if (nonAsciiPunctuation(example.note)) candidates.push(normalise(example.note));
-        }
+      if (Array.isArray(value)) {
+        for (const item of value) walk(item);
+        return;
       }
-      if (block.type === "stages") {
-        for (const row of block.rows) {
-          for (const field of [row.teacher, row.student]) {
-            if (nonAsciiPunctuation(field)) candidates.push(normalise(field));
-          }
-        }
+      if (value && typeof value === "object") {
+        for (const item of Object.values(value)) walk(item);
       }
-      if (block.type === "pronunciation") {
-        for (const contrast of block.contrasts) {
-          if (nonAsciiPunctuation(contrast.note)) candidates.push(normalise(contrast.note));
-        }
-      }
-      if (block.type === "production") {
-        if (nonAsciiPunctuation(block.instruction)) candidates.push(normalise(block.instruction));
-        for (const requirement of block.requirements) {
-          if (nonAsciiPunctuation(requirement)) candidates.push(normalise(requirement));
-        }
-      }
-      if (block.type === "wrapUp") {
-        for (const field of [block.achieved, block.nextStep, ...block.watchFor]) {
-          if (nonAsciiPunctuation(field)) candidates.push(normalise(field));
-        }
-      }
-    }
+    };
+    for (const block of material().doc.blocks) walk(block);
+
     for (const candidate of candidates) {
       expect(material().bodyText, `lost punctuation in "${candidate}"`).toContain(candidate);
     }

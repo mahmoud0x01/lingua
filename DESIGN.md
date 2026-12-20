@@ -163,9 +163,16 @@ never clamped onto it.** A page break resets the cursor to `MARGIN.top`, and the
 vocab and stage rules are drawn 8pt above the first baseline. Clamping that
 offset back to `MARGIN.top` put the rule exactly on the baseline — a line struck
 through the first entry on page 2 of all six material sheets. Push the row down
-instead (`render.ts:92-99`, `render.ts:449-454`). Text extraction cannot see
-this and neither can the margin check, because both spaces are individually
-valid; `render.test.ts` compares the two directly.
+instead (`render.ts:98`, `render.ts:453`). Text extraction cannot see this and
+neither can the margin check, because both spaces are individually valid;
+`render.test.ts` compares the two directly.
+
+The stage row has a second half of the same rule. Its cursor must advance past
+whichever column ended **last**, not the right-hand one: a stage name that wraps
+makes the left column taller, and advancing by the teacher note alone landed the
+next row's rule on the "N min" line (`render.ts:485`). The 20-minute cut is what
+exposed it — shorter teacher notes and longer stage names invert which column is
+tall. The rule-through-text assertion caught it on A2 and C1 page 1.
 
 ## Empty states are intentional zeros
 
@@ -187,3 +194,19 @@ generator is a live trap for the next caller. Pass `data` and `events`.
 - An empty surface shows `0` with its unit plus a sentence of context, or an
   `EmptyState` with the action that fills it — never a blank region and never a
   fabricated record.
+
+## The teach sheet is shared, so answers are closed
+
+`LessonSheet` is read on a screen the student can see. Every answer on it —
+exercise answers, the match key, the production model answer, each stage's
+practice key — sits behind a collapsed `<details>`, never printed beside its own
+prompt (`src/components/curriculum/LessonSheet.tsx:202,366,438`). An answer
+next to a prompt is not a tutor aid; it ends the exercise before the student has
+attempted it.
+
+The summaries read "Show answer" / "Show key". Two consequences worth keeping:
+`<details>` closes by default with no state, so nothing is open on first render;
+and the summary is styled `uppercase`, so any text assertion against it must be
+case-insensitive. The student's own copy is the homework PDF, which has no
+answers at all — the two documents never share rendering
+(`src/lib/curriculum/homework.ts:86`, `src/lib/curriculum/document.ts:213`).

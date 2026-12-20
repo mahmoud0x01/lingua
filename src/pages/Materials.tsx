@@ -36,6 +36,7 @@ import { useStore } from "@/lib/store";
 import { MATERIAL_STATUS_META, CEFR_META, PILL_TONE_HEX } from "@/lib/labels";
 import { lessonFor } from "@/lib/curriculum";
 import { ExportButtons } from "@/components/curriculum/ExportButtons";
+import { LessonSheet } from "@/components/curriculum/LessonSheet";
 import {
   daysBetween,
   fmtDaySmart,
@@ -291,6 +292,14 @@ export function Materials() {
               </div>
             </div>
           </Card>
+        </AnimatedContent>
+      )}
+
+      {/* The banner above is a summary; this is the lesson itself, so the
+          materials page can be taught from directly rather than only exported. */}
+      {levelFilter && levelLesson && (
+        <AnimatedContent trigger="mount" distance={18} duration={0.5} delay={0.06}>
+          <LessonSheet lesson={levelLesson} level={levelFilter} />
         </AnimatedContent>
       )}
 

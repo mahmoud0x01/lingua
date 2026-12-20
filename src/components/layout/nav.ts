@@ -38,6 +38,9 @@ export const NAV_ITEMS: NavItem[] = [
 export function titleForPath(pathname: string): string {
   if (pathname === "/") return "Dashboard";
   if (pathname.startsWith("/students/")) return "Student profile";
+  // A trial lesson is reached from Trials, but it is a distinct surface with its
+  // own job; without this it silently falls through to "Dashboard".
+  if (pathname.startsWith("/teach/")) return "Trial lesson";
   const match = NAV_ITEMS.find((item) => item.to !== "/" && pathname.startsWith(item.to));
   return match?.label ?? "Dashboard";
 }
