@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { GraduationCap, MousePointerClick, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
@@ -15,6 +15,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useStore } from "@/lib/store";
 import { CEFR_META, TRIAL_STATUS_META } from "@/lib/labels";
+import { lessonFor } from "@/lib/curriculum";
 import { clamp, fmtDaySmart, fmtTime, toISODate } from "@/lib/format";
 import { trialSummary } from "@/lib/selectors";
 import { CEFR_LEVELS } from "@/types";
@@ -36,7 +37,7 @@ interface TrialForm {
   email: string;
   date: string;
   time: string;
-  level: CEFRLevel;
+  level: CEFRLevel | "";
   source: string;
   notes: string;
   status: TrialStatus;
@@ -48,7 +49,7 @@ function emptyForm(): TrialForm {
     email: "",
     date: toISODate(new Date()),
     time: "18:00",
-    level: "B1",
+    level: "",
     source: "Instagram",
     notes: "",
     status: "scheduled",
@@ -64,6 +65,9 @@ export function Trials() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Trial | null>(null);
   const [deleting, setDeleting] = useState<Trial | null>(null);
+  // A click is only refused while its own conversion is still in flight, so the
+  // button cannot create two students from two clicks in the same frame.
+  const convertingRef = useRef<Set<string>>(new Set());
 
   const wantsNew = params.get("new") === "1";
 
@@ -108,18 +112,34 @@ export function Trials() {
   };
 
   const convert = (trial: Trial) => {
-    const student = convertTrial(trial.id);
-    if (!student) {
-      toast.notify("Already converted", `${trial.name} is a student already.`);
-      return;
+    if (convertingRef.current.has(trial.id)) return; // second click in the same frame
+    convertingRef.current.add(trial.id);
+    try {
+      const result = convertTrial(trial.id);
+      if (!result.ok) {
+        if (result.reason === "converted") {
+          toast.notify("Already converted", `${trial.name} is a student already.`);
+        } else if (result.reason === "no-level") {
+          toast.notify(
+            "No level assigned",
+            `Set ${trial.name}'s CEFR level before converting the trial.`,
+          );
+        } else {
+          toast.notify("Trial not found", "That trial is no longer in the pipeline.");
+        }
+        return;
+      }
+      const student = result.student;
+      toast.promise(
+        () => student,
+        {
+          loading: "Creating the student record…",
+          success: ["Trial converted 🎉", `${student.name} is now on the student list`],
+        },
+      );
+    } finally {
+      convertingRef.current.delete(trial.id);
     }
-    toast.promise(
-      () => student,
-      {
-        loading: "Creating the student record…",
-        success: ["Trial converted 🎉", `${student.name} is now on the student list`],
-      },
-    );
   };
 
   const removeTrial = (trial: Trial) => {
@@ -359,13 +379,22 @@ function TrialCard({
       </div>
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        {trial.level && (
+        {trial.level ? (
           <span
             className="rounded-[20px] px-1.5 py-[2px] text-[10.5px] font-bold"
             style={{ backgroundColor: CEFR_META[trial.level].bg, color: CEFR_META[trial.level].ink }}
           >
             {trial.level}
           </span>
+        ) : (
+          <button
+            type="button"
+            onClick={onEdit}
+            title="Assign a level to this trial"
+            className="rounded-[20px] border border-ink/15 px-1.5 py-[2px] text-[10.5px] font-semibold text-muted transition hover:border-ink/25 hover:text-ink"
+          >
+            + Set level
+          </button>
         )}
         {trial.source && (
           <span className="text-[10.5px] text-muted">{trial.source}</span>
@@ -374,6 +403,8 @@ function TrialCard({
           {meta.label}
         </StatusPill>
       </div>
+
+      {trial.level && <LessonPreview level={trial.level} />}
 
       {trial.notes && (
         <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted">{trial.notes}</p>
@@ -390,9 +421,18 @@ function TrialCard({
         )}
         {trial.status === "completed" && (
           <>
-            <MiniButton onClick={onConvert} tone="ok">
+            <MiniButton
+              onClick={onConvert}
+              tone="ok"
+              disabled={!trial.level}
+              title={
+                trial.level
+                  ? undefined
+                  : "Assign a level to this trial before converting it into a student."
+              }
+            >
               <MousePointerClick className="size-3" aria-hidden="true" />
-              Convert
+              {trial.level ? "Convert" : "Convert · assign a level first"}
             </MiniButton>
             <MiniButton onClick={onLost} tone="danger">
               Lost
@@ -417,14 +457,37 @@ function TrialCard({
   );
 }
 
+function LessonPreview({ level }: { level: CEFRLevel }) {
+  const lesson = lessonFor(level);
+  return (
+    <div className="mt-2 rounded-[10px] border border-ink/8 bg-white/60 px-2.5 py-2">
+      <Link
+        to={`/materials?level=${level}`}
+        title={`Open the ${level} materials`}
+        className="block truncate text-left text-[11.5px] font-semibold text-ink transition hover:text-brand"
+      >
+        {lesson.title}
+      </Link>
+      <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-muted">{lesson.promise}</p>
+      <p className="mt-1 text-[10.5px] text-ink/45 tabular">
+        {lesson.durationMin} min · {lesson.vocab.length} words · {lesson.exercises.length} exercises
+      </p>
+    </div>
+  );
+}
+
 function MiniButton({
   children,
   onClick,
   tone = "neutral",
+  disabled = false,
+  title,
 }: {
   children: ReactNode;
   onClick: () => void;
   tone?: "neutral" | "ok" | "danger";
+  disabled?: boolean;
+  title?: string;
 }) {
   const toneClass =
     tone === "ok"
@@ -436,7 +499,9 @@ function MiniButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold transition active:scale-[0.97] ${toneClass}`}
+      disabled={disabled}
+      title={title}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ${toneClass}`}
     >
       {children}
     </button>
@@ -480,7 +545,7 @@ function TrialModal({
             email: editing.email ?? "",
             date: editing.date,
             time: editing.time ?? "",
-            level: editing.level ?? "B1",
+            level: editing.level ?? "",
             source: editing.source ?? "Instagram",
             notes: editing.notes ?? "",
             status: editing.status,
@@ -505,7 +570,7 @@ function TrialModal({
       date: form.date,
       time: form.time || undefined,
       status: form.status,
-      level: form.level,
+      level: form.level || undefined,
       source: form.source || undefined,
       notes: form.notes.trim() || undefined,
     };
@@ -587,13 +652,18 @@ function TrialModal({
           />
         </FormField>
 
-        <FormField label="Level" htmlFor="trial-level">
+        <FormField
+          label="Level (optional)"
+          htmlFor="trial-level"
+          hint="Known after the trial call."
+        >
           <select
             id="trial-level"
             className="field"
             value={form.level}
-            onChange={(e) => patch({ level: e.target.value as CEFRLevel })}
+            onChange={(e) => patch({ level: e.target.value as CEFRLevel | "" })}
           >
+            <option value="">Not assessed yet</option>
             {CEFR_LEVELS.map((level) => (
               <option key={level} value={level}>
                 {level} · {CEFR_META[level].name}

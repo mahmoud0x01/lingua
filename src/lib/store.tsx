@@ -4,11 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type {
   AppState,
+  CEFRLevel,
   Material,
   MaterialInput,
   Payment,
@@ -22,6 +24,7 @@ import type {
   Trial,
   TrialInput,
 } from "@/types";
+import { CEFR_LEVELS } from "@/types";
 import type { ExamResult } from "./exam/types";
 import { createEmptyState } from "./initialState";
 import { generateApiKey, toISODate, uid } from "./format";
@@ -30,10 +33,31 @@ import { planProgress, syncPlanProgress, targetLevelFor } from "./plans";
 
 const STORAGE_KEY = "lingua.state.v2";
 
+const LEVEL_SET = new Set<CEFRLevel>(CEFR_LEVELS);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object";
+}
+
+/**
+ * A persisted CEFR field must be one of the six real keys.
+ *
+ * `"B2 "`, `"b1"` or a level that no longer exists passes a `typeof === "string"`
+ * check but resolves to `undefined` in `lessonFor`, and the next `.title` read on
+ * that undefined blanks the whole page. A field the types mark as required has to
+ * be present; an optional one may be absent.
+ */
+function hasValidLevel(record: unknown, key: string, required: boolean): boolean {
+  if (!isRecord(record)) return false;
+  const value = record[key];
+  if (value === undefined || value === null) return !required;
+  return typeof value === "string" && LEVEL_SET.has(value as CEFRLevel);
+}
+
 function isValidState(value: unknown): value is AppState {
   if (!value || typeof value !== "object") return false;
   const s = value as Partial<AppState>;
-  return (
+  const collectionsOk =
     s.version === 1 &&
     Array.isArray(s.students) &&
     Array.isArray(s.sessions) &&
@@ -43,7 +67,35 @@ function isValidState(value: unknown): value is AppState {
     Array.isArray(s.plans) &&
     (s.examResults === undefined || Array.isArray(s.examResults)) &&
     !!s.settings &&
-    typeof s.settings === "object"
+    typeof s.settings === "object";
+  if (!collectionsOk) return false;
+  const { students, trials, plans } = s as Required<
+    Pick<AppState, "students" | "trials" | "plans">
+  >;
+
+  // Level-bearing fields are the ones a bad backup turns into a crash far from
+  // the import: `startLevel`/`currentLevel`/`targetLevel` are required on a
+  // student, `level` is optional on a trial, and a plan carries its two ends.
+  const studentsOk = students.every(
+    (student) =>
+      hasValidLevel(student, "startLevel", true) &&
+      hasValidLevel(student, "currentLevel", true) &&
+      hasValidLevel(student, "targetLevel", true),
+  );
+  if (!studentsOk) return false;
+  if (!trials.every((trial) => hasValidLevel(trial, "level", false))) return false;
+  const plansOk = plans.every(
+    (plan) => hasValidLevel(plan, "startLevel", true) && hasValidLevel(plan, "targetLevel", true),
+  );
+  if (!plansOk) return false;
+  // An entrance-test result names its paper and its placement band; the results
+  // screens look those up in CEFR_META, so the same gap applies.
+  const results = (s as Partial<AppState>).examResults ?? [];
+  return results.every(
+    (result) =>
+      hasValidLevel(result, "level", true) &&
+      hasValidLevel(result, "rangeLow", true) &&
+      hasValidLevel(result, "rangeHigh", true),
   );
 }
 
@@ -76,6 +128,14 @@ function loadState(): AppState {
 
 export type ImportResult = { ok: true } | { ok: false; error: string };
 
+/**
+ * `convertTrial` used to return `null` for two unrelated outcomes, so the UI
+ * reported "already converted" even for a trial that simply had no level yet.
+ */
+export type ConvertTrialResult =
+  | { ok: true; student: Student }
+  | { ok: false; reason: "converted" | "no-level" | "missing" };
+
 export interface StoreValue {
   state: AppState;
   // students
@@ -95,7 +155,7 @@ export interface StoreValue {
   addTrial: (input: TrialInput) => Trial;
   updateTrial: (id: string, patch: Partial<Trial>) => void;
   deleteTrial: (id: string) => void;
-  convertTrial: (id: string) => Student | null;
+  convertTrial: (id: string) => ConvertTrialResult;
   // materials
   addMaterial: (input: MaterialInput) => Material;
   updateMaterial: (id: string, patch: Partial<Material>) => void;
@@ -121,6 +181,20 @@ const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(loadState);
+  // Mirrors of the latest state and of the trials being converted right now.
+  // Both are read synchronously by `convertTrial`, whose decisions must not
+  // depend on a closure captured before the last render.
+  const stateRef = useRef(state);
+  const convertingRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    stateRef.current = state;
+    // Every conversion commits a new state in the same tick it is claimed, so
+    // the guard only has to survive until the next commit. Clearing it here
+    // keeps a re-converted trial (reopened by hand, then converted again)
+    // from being locked out for the rest of the session.
+    convertingRef.current.clear();
+  }, [state]);
 
   useEffect(() => {
     try {
@@ -225,32 +299,47 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, trials: prev.trials.filter((t) => t.id !== id) }));
   }, []);
 
-  const convertTrial = useCallback(
-    (id: string): Student | null => {
-      const trial = state.trials.find((t) => t.id === id);
-      if (!trial || trial.status === "converted") return null;
-      const startLevel = trial.level ?? "A2";
-      const student: Student = {
-        id: uid("stu"),
-        name: trial.name,
-        email: trial.email ?? "",
-        programme: "General English",
-        startLevel,
-        currentLevel: startLevel,
-        targetLevel: targetLevelFor(startLevel),
-        status: "on_track",
-        hourlyRate: state.settings.defaultHourlyRate,
-        weeklyHours: 2,
-        startDate: toISODate(new Date()),
-        goals: trial.notes?.trim() || "Converted from a trial lesson.",
-        notes: trial.notes,
-        weakPoints: [],
-        strongPoints: [],
-        color: AVATAR_TINTS[state.students.length % AVATAR_TINTS.length],
-        progress: 0,
-        createdAt: new Date().toISOString(),
-      };
-      setState((prev) => ({
+  const convertTrial = useCallback((id: string): ConvertTrialResult => {
+    // Two clicks in one frame used to append two students: both read the same
+    // stale trial list and both saw a trial that was not converted yet. The
+    // in-flight set is written synchronously, so the second click is refused
+    // before React has re-rendered anything.
+    if (convertingRef.current.has(id)) return { ok: false, reason: "converted" };
+    const current = stateRef.current;
+    const trial = current.trials.find((t) => t.id === id);
+    if (!trial) return { ok: false, reason: "missing" };
+    if (trial.status === "converted" || trial.convertedStudentId) {
+      return { ok: false, reason: "converted" };
+    }
+    if (!trial.level) return { ok: false, reason: "no-level" };
+    const startLevel = trial.level;
+    const student: Student = {
+      id: uid("stu"),
+      name: trial.name,
+      email: trial.email ?? "",
+      programme: "General English",
+      startLevel,
+      currentLevel: startLevel,
+      targetLevel: targetLevelFor(startLevel),
+      status: "on_track",
+      hourlyRate: current.settings.defaultHourlyRate,
+      weeklyHours: 2,
+      startDate: toISODate(new Date()),
+      goals: trial.notes?.trim() || "Converted from a trial lesson.",
+      notes: trial.notes,
+      weakPoints: [],
+      strongPoints: [],
+      color: AVATAR_TINTS[current.students.length % AVATAR_TINTS.length],
+      progress: 0,
+      createdAt: new Date().toISOString(),
+    };
+    convertingRef.current.add(id);
+    setState((prev) => {
+      // The list inside the updater is the only trustworthy one: if the trial
+      // is already converted there, this call lost the race and adds nothing.
+      const live = prev.trials.find((t) => t.id === id);
+      if (!live || live.status === "converted") return prev;
+      return {
         ...prev,
         students: [...prev.students, student],
         trials: prev.trials.map((t) =>
@@ -258,11 +347,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             ? { ...t, status: "converted" as const, convertedStudentId: student.id }
             : t,
         ),
-      }));
-      return student;
-    },
-    [state.trials, state.students.length, state.settings.defaultHourlyRate],
-  );
+      };
+    });
+    return { ok: true, student };
+  }, []);
 
   const addMaterial = useCallback((input: MaterialInput) => {
     const material: Material = { ...input, id: uid("mat") };

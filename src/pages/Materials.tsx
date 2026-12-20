@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileText,
   Gamepad2,
+  GraduationCap,
   Headphones,
   LibraryBig,
   Newspaper,
@@ -32,15 +33,17 @@ import {
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useStore } from "@/lib/store";
-import { MATERIAL_STATUS_META, PILL_TONE_HEX } from "@/lib/labels";
+import { MATERIAL_STATUS_META, CEFR_META, PILL_TONE_HEX } from "@/lib/labels";
+import { lessonFor } from "@/lib/curriculum";
+import { ExportButtons } from "@/components/curriculum/ExportButtons";
 import {
   daysBetween,
   fmtDaySmart,
   parseLocalDate,
   toISODate,
 } from "@/lib/format";
-import type { Material, MaterialInput, MaterialStatus, MaterialType } from "@/types";
-import { MATERIAL_STATUSES, MATERIAL_TYPES } from "@/types";
+import type { CEFRLevel, Material, MaterialInput, MaterialStatus, MaterialType } from "@/types";
+import { CEFR_LEVELS, MATERIAL_STATUSES, MATERIAL_TYPES } from "@/types";
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -104,6 +107,19 @@ export function Materials() {
   /* --- URL contract ------------------------------------------------ */
   const wantsNew = searchParams.get("new") === "1";
   const urlStudentId = searchParams.get("studentId") ?? "";
+
+  const levelParam = searchParams.get("level");
+  const levelFilter: CEFRLevel | null = CEFR_LEVELS.includes(levelParam as CEFRLevel)
+    ? (levelParam as CEFRLevel)
+    : null;
+  const levelLesson = levelFilter ? lessonFor(levelFilter) : null;
+
+  const clearLevel = () => {
+    if (!searchParams.has("level")) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("level");
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     if (!wantsNew) return;
@@ -239,6 +255,44 @@ export function Materials() {
           </div>
         </div>
       </AnimatedContent>
+
+      {levelFilter && levelLesson && (
+        <AnimatedContent trigger="mount" distance={18} duration={0.5} delay={0.03}>
+          <Card className="flex flex-col gap-2 p-[18px]">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <span
+                  className="grid size-8 shrink-0 place-items-center rounded-[12px] text-[12px] font-bold"
+                  style={{ backgroundColor: CEFR_META[levelFilter].bg, color: CEFR_META[levelFilter].ink }}
+                  aria-hidden="true"
+                >
+                  {levelFilter}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-ink/60">
+                    Showing the {CEFR_META[levelFilter].name} showcase lesson
+                  </p>
+                  <h3 className="mt-0.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+                    <GraduationCap className="size-4 text-ink/45" aria-hidden="true" />
+                    {levelLesson.title}
+                  </h3>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-muted">{levelLesson.promise}</p>
+                  <p className="mt-1 text-[11px] text-ink/45 tabular">
+                    {levelLesson.durationMin} min · {levelLesson.vocab.length} words ·{" "}
+                    {levelLesson.exercises.length} exercises
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <Button variant="ghost" size="sm" onClick={clearLevel}>
+                  Clear level
+                </Button>
+                <ExportButtons level={levelFilter} />
+              </div>
+            </div>
+          </Card>
+        </AnimatedContent>
+      )}
 
       <section aria-label="Material status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AnimatedContent trigger="mount" distance={18} duration={0.5} delay={0.02}>

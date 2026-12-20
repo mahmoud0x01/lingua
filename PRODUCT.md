@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router + Motion, with Recharts for data charts and local-first browser storage. Chosen for a fast, offline-friendly local dashboard whose data layer can be swapped to a local API when the separate entrance-test app ships.
+delegated: Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router + Motion, with Recharts for data charts and local-first browser storage. Chosen for a fast, offline-friendly local dashboard that ships the candidate's entrance test in the same bundle, whose data layer can be swapped to a local API later.
 
 ## Users
 
@@ -16,18 +16,20 @@ Independent English tutor (Mahmoud) running a one-to-one tutoring practice. The 
 
 ## Product Purpose
 
-A single operating desk for an English tutoring practice: track students and their CEFR levels, next sessions, delivered hours, manual payments, trials given to non-converted leads, materials to prepare, and automatically generated study plans from entrance-test results. Success means the tutor can answer "where does every student stand, what do I prepare next, and how is the practice doing?" in seconds.
+A single operating desk for an English tutoring practice: track students and their CEFR levels, next sessions, delivered hours, manual payments, trials given to non-converted leads, materials to prepare, and deterministic study plans generated from a short intake. Success means the tutor can answer "where does every student stand, what do I prepare next, and how is the practice doing?" in seconds.
 
 ## Positioning
 
-Built around the English-tutor workflow rather than generic project management: CEFR pathways, weak/strong point evidence from an entrance test, deterministic study-plan generation (A1/A2 → B2, B1/B2 → C1), trial-to-student conversion, lesson prep per student, and a manual payment ledger.
+Built around the English-tutor workflow rather than generic project management: CEFR pathways, weak/strong point evidence recorded per student, deterministic study-plan generation (A1/A2 → B2, B1/B2 → C1), a public CEFR placement test, trial-to-student conversion, lesson prep per student, and a manual payment ledger.
 
 ## Operating Context
 
 - Local browser app on the tutor's computer; data persists in local storage.
 - Sessions, payments and trials are logged manually; there is no payment gateway or calendar sync.
-- A separate entrance-test app is planned for later. It will evaluate a student with OpenAI, store weak/strong points in a local database, and the dashboard will fetch results via an API key to generate the study plan. For now the dashboard accepts manual entry and JSON import of entrance-test results, and exposes a locally generated API key for that integration.
-- Seed data is illustrative demo content, not real student records.
+- The entrance test is built and live at `https://mahmoud0x01.github.io/lingua/exam`, served from this repository. The GitHub Actions build sets `VITE_EXAM_ONLY=true` and `VITE_BASE_PATH=/lingua/`, so that deployment serves only the test; run with `VITE_EXAM_ONLY` unset for the full dashboard (`.github/workflows/deploy.yml:47-51`, `src/App.tsx:18-31`).
+- Its CEFR estimate is deterministic: a seeded paper of level-tagged questions graded in TypeScript, with no model and no network call at runtime (`src/lib/exam/scorer.ts:170-216`). The interface is Russian, the exam material is English. Listening uses bundled MP3 tracks and speaking uses the browser's `SpeechRecognition`.
+- Graded results land in local storage and appear on `/exam-results`; the tutor can also type an intake by hand or import/export JSON. A locally generated API key is shown for a future HTTP intake, but no server endpoint exists today.
+- The app seeds no domain records: a fresh install opens every surface at zero. (One installed UI library component, Kokonut's `metric-card`, ships a demo-data generator as a prop default; its only caller overrides it, so nothing renders.)
 
 ## Capabilities and Constraints
 
@@ -36,10 +38,11 @@ Built around the English-tutor workflow rather than generic project management: 
 - Payments: manual ledger (student, amount, date, method, hours purchased, note); feeds earnings stats and charts; credit balance derived from purchased vs delivered hours.
 - Trials: log trials for leads, mark delivered/converted/lost/follow-up, convert to student; surfaces trials given to non-converted leads and conversion rate.
 - Materials: per-student prep items with status (to prepare / in progress / ready), type, date and link.
-- Study plans: deterministic generator from start level, weekly hours and entrance-test strengths/weaknesses; target is B2 for A1/A2 starts and C1 for B1/B2 starts.
+- Study plans: deterministic generator from start level, weekly hours and weak/strong points (typed in, imported, or preset from an existing student record); target is B2 for A1/A2 starts and C1 for B1/B2 starts. No model call.
+- Trial lessons: one authored showcase lesson per CEFR level (A1–C2) in `src/lib/curriculum/lessons/`. A trial with a level shows its preview and links to that level's materials, where the tutor exports a material sheet and a generated homework worksheet as A4 PDFs.
 - Analytics: earnings, hours, students by level, trial conversion, and revenue mix across selectable date ranges.
-- Data: JSON export/import, reset demo data; generated API key for future entrance-test sync.
-- Explicitly undecided/later: real backend/database, OpenAI evaluation, hosted auth and multi-device sync.
+- Data: JSON export/import, reset to an empty studio; localStorage state is validated on load and falls back to empty.
+- Explicitly undecided/later: real backend/database, HTTP intake for exam results, hosted auth and multi-device sync.
 
 ## Brand Commitments
 
@@ -50,7 +53,7 @@ Built around the English-tutor workflow rather than generic project management: 
 ## Evidence on Hand
 
 - Figma export reference, metadata tree, 46 SVG assets and rendered frame screenshot: `/private/var/folders/bc/7g3sh_0x0832x1854tkgsflw0000gn/T/opencode/figma/` (reference only; not shipped).
-- No real students, payments, testimonials or proof exist in the repository. All seeded records are synthetic and labelled as demo data.
+- No real students, payments, testimonials or proof exist in the repository. No domain record is seeded: every record on screen was entered by the tutor or graded by the entrance test in this browser.
 
 ## Product Principles
 

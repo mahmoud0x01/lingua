@@ -129,7 +129,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="relative w-full max-w-[620px] [&_.dark\\:bg-zinc-950]:bg-white [&_input]:h-12 [&_input]:text-[15px] [&>div]:max-w-none"
+            className="relative w-full max-w-[620px] [&_input]:h-12 [&_input]:text-[15px] [&>div]:max-w-none"
           >
             <ActionSearchBar
               items={items}

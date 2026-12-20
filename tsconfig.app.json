@@ -27,5 +27,9 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* Test files run in node and reference node builtins; they are typechecked by
+     tsconfig.test.json instead, which adds the `node` types. Without this
+     exclusion the browser project reports "cannot find name 'node:fs'". */
+  "exclude": ["src/**/*.test.ts", "src/test/**", "src/lib/curriculum/pdf/pdf-text.ts"]
 }

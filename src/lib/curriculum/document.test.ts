@@ -1,0 +1,329 @@
+import { describe, expect, it } from "vitest";
+import { CEFR_LEVELS } from "@/types";
+import { TRIAL_LESSONS } from "./index";
+import { buildHomeworkDocument, buildLessonDocument } from "./document";
+import type { Block } from "./document";
+import { buildHomework } from "./homework";
+import type { TrialLesson } from "./types";
+
+function flatten(blocks: Block[]): string {
+  return JSON.stringify(blocks);
+}
+
+/** Every key an answer could hide under, in any exercise kind. */
+const ANSWER_KEYS = ["answer", "answers", "correct", "correctIndex", "solution", "key"];
+
+/**
+ * Prose the student is *given* on the sheet: the vocabulary table and the
+ * grammar reminder are printed in full, so an answer that also appears there is
+ * teaching material rather than a leak — e.g. a gap answer that is itself one of
+ * the lesson's words. Same guard the PDF export test uses.
+ */
+function taughtText(lesson: TrialLesson): string {
+  const parts: string[] = [];
+  for (const item of lesson.vocab) parts.push(item.en, item.translation, item.example);
+  parts.push(lesson.grammar.name, lesson.grammar.rule);
+  for (const example of lesson.grammar.examples) {
+    parts.push(example.correct, example.note);
+    if (example.wrong) parts.push(example.wrong);
+  }
+  return parts.join(" \n ");
+}
+
+describe("lesson document", () => {
+  it("opens with the title, the promise and the level meta", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.B1);
+    expect(doc.blocks[0]).toEqual({ type: "title", text: TRIAL_LESSONS.B1.title });
+    expect(doc.blocks[1]).toEqual({ type: "subtitle", text: TRIAL_LESSONS.B1.promise });
+    const meta = doc.blocks[2];
+    expect(meta?.type).toBe("meta");
+    if (meta?.type !== "meta") throw new Error("expected meta");
+    expect(meta.items[0]).toContain("B1");
+    expect(meta.items[0]).toContain("Intermediate");
+  });
+
+  it("carries every vocabulary item into the table", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.C1);
+    const table = doc.blocks.find((block) => block.type === "vocabTable");
+    expect(table?.type).toBe("vocabTable");
+    if (table?.type !== "vocabTable") throw new Error("expected table");
+    expect(table.rows).toHaveLength(TRIAL_LESSONS.C1.vocab.length);
+    expect(table.rows[0]?.en).toBe(TRIAL_LESSONS.C1.vocab[0]?.en);
+  });
+
+  it("includes the dialogue with its setting", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.A2);
+    const dialogue = doc.blocks.find((block) => block.type === "dialogue");
+    if (dialogue?.type !== "dialogue") throw new Error("expected dialogue");
+    expect(dialogue.setting).toBe(TRIAL_LESSONS.A2.dialogue.setting);
+    expect(dialogue.lines).toHaveLength(TRIAL_LESSONS.A2.dialogue.lines.length);
+  });
+
+  it("numbers every exercise from one, in lesson order", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.B2);
+    const exercises = doc.blocks.filter((block) => block.type === "exercise");
+    expect(exercises).toHaveLength(6);
+    exercises.forEach((block, index) => {
+      if (block.type !== "exercise") throw new Error("expected exercise");
+      expect(block.number).toBe(index + 1);
+    });
+  });
+
+  it("includes the answer key, because this document is for the tutor", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.A1);
+    const answers = doc.blocks.find((block) => block.type === "answers");
+    if (answers?.type !== "answers") throw new Error("expected answers");
+    expect(answers.entries).toHaveLength(6);
+  });
+
+  it("names the file after the level and lesson", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.B1);
+    expect(doc.fileName).toBe("lingua-b1-telling-a-story-that-lands-material");
+    expect(doc.fileName).not.toMatch(/[^a-z0-9-]/);
+  });
+
+  it("labels itself as material, not homework", () => {
+    const doc = buildLessonDocument(TRIAL_LESSONS.C2);
+    expect(doc.meta.kind).toBe("Lesson material");
+  });
+});
+
+describe("homework document", () => {
+  it("carries no answer field of any kind, for any exercise kind", () => {
+    for (const level of CEFR_LEVELS) {
+      const lesson = TRIAL_LESSONS[level];
+      const homework = buildHomework(lesson);
+      // Structural check first: the homework union is answer-free by shape, so
+      // no `answer`/`correct`/`solution` key may survive anywhere in it — even
+      // nested inside an object added later.
+      const keys: string[] = [];
+      const walk = (value: unknown, where: string): void => {
+        if (Array.isArray(value)) {
+          value.forEach((entry, index) => walk(entry, `${where}[${index}]`));
+          return;
+        }
+        if (!value || typeof value !== "object") return;
+        for (const [key, entry] of Object.entries(value)) {
+          if (ANSWER_KEYS.includes(key)) keys.push(`${where}.${key}`);
+          walk(entry, `${where}.${key}`);
+        }
+      };
+      walk(homework, level);
+      expect(keys, `${level} homework carries answer keys`).toEqual([]);
+
+      // The serialised sheet must not contain a transform/writing answer either.
+      // Gap answers are the exception only when the word is already printed in
+      // the vocabulary table or grammar reminder on the same sheet.
+      const text = JSON.stringify(buildHomeworkDocument(lesson).blocks);
+      const taught = taughtText(lesson);
+      homework.exercises.forEach((exercise, index) => {
+        const n = index + 1;
+        if (exercise.kind === "gap") {
+          // Still a gap: the blank marker survives so the student must fill it.
+          expect(exercise.prompt, `${level} ${n} lost its blank`).toContain("___");
+          const source = lesson.exercises[index];
+          const answer = source?.kind === "gap" ? source.answer : "";
+          if (answer && !taught.includes(answer)) {
+            expect(text, `${level} ${n} leaks the gap answer "${answer}"`).not.toContain(answer);
+          }
+        }
+        if (exercise.kind === "transform") {
+          const source = lesson.exercises[index];
+          const answer = source?.kind === "transform" ? source.answer : "";
+          expect(exercise).not.toHaveProperty("answer");
+          if (answer && !taught.includes(answer)) {
+            expect(text, `${level} ${n} leaks the transform answer "${answer}"`).not.toContain(answer);
+          }
+        }
+        if (exercise.kind === "match") {
+          // Pairs are gone entirely: the student gets two independent banks.
+          const source = lesson.exercises[index];
+          const pairs = source?.kind === "match" ? source.pairs : [];
+          expect(exercise).not.toHaveProperty("pairs");
+          expect(exercise.left).toEqual(pairs.map((pair) => pair[0]));
+          expect([...exercise.right].sort()).toEqual(pairs.map((pair) => pair[1]).sort());
+        }
+      });
+    }
+  });
+
+  /*
+   * What is *not* guaranteed by design: `toHomeworkExercise` copies
+   * `choice.options` in lesson order. The sheet therefore relies on the lesson
+   * author varying where the correct option sits — the ordering carries no
+   * signal, but it is not shuffled away either. These assertions pin that
+   * property (spread + not fixed at any single index) rather than claiming a
+   * shuffle that does not exist, so a lesson rewrite that parks every answer at
+   * index 1 fails here instead of shipping a guessable worksheet.
+   */
+  it("never parks the correct choice at one fixed index", () => {
+    const indices: number[] = [];
+    for (const level of CEFR_LEVELS) {
+      const lesson = TRIAL_LESSONS[level];
+      const homework = buildHomework(lesson);
+      homework.exercises.forEach((exercise, index) => {
+        if (exercise.kind !== "choice") return;
+        const source = lesson.exercises[index];
+        expect(source?.kind).toBe("choice");
+        if (source?.kind !== "choice") return;
+        // Options are carried verbatim, so the answer index is still meaningful
+        // — check it against the lesson, not against a guess.
+        expect(exercise.options, `${level} ${index + 1} options changed`).toEqual(source.options);
+        indices.push(source.answer);
+        // The correct option must be one of the options and the sheet must not
+        // mark it: no position hint, no asterisk, no trailing "✓".
+        expect(source.answer, `${level} ${index + 1} answer index out of range`).toBeGreaterThanOrEqual(0);
+        expect(source.answer).toBeLessThan(source.options.length);
+      });
+    }
+    expect(indices.length, "no choice exercises to verify").toBeGreaterThan(0);
+    // Ordering alone must not identify the answer: at least two distinct
+    // positions are used across the library.
+    expect(new Set(indices).size, `choice answers all sit at index ${indices.join(",")}`).toBeGreaterThan(1);
+  });
+
+  it("shuffles the match right column so left order is not the answer", () => {
+    let checked = 0;
+    for (const level of CEFR_LEVELS) {
+      const lesson = TRIAL_LESSONS[level];
+      const homework = buildHomework(lesson);
+      homework.exercises.forEach((exercise, index) => {
+        if (exercise.kind !== "match") return;
+        const source = lesson.exercises[index];
+        if (source?.kind !== "match") return;
+        checked += 1;
+        const expected = source.pairs.map((pair) => pair[1]);
+        // Same multiset, different order: the words are all there, the mapping
+        // is not. A 1:1 alignment would hand the student the whole exercise.
+        expect([...exercise.right].sort()).toEqual([...expected].sort());
+        expect(
+          exercise.right,
+          `${level} match ${index + 1} still reads as the answer`,
+        ).not.toEqual(expected);
+      });
+    }
+    expect(checked, "no match exercises to verify").toBeGreaterThan(0);
+  });
+
+  it("leaks nothing and keeps the six levels covered", () => {
+    for (const level of CEFR_LEVELS) {
+      const lesson = TRIAL_LESSONS[level];
+      const doc = buildHomeworkDocument(lesson);
+      const text = flatten(doc.blocks);
+      for (const exercise of lesson.exercises) {
+        if (exercise.kind === "gap") {
+          expect(text, `${level} gap answer`).not.toContain(`"answer":"${exercise.answer}"`);
+        }
+      }
+      expect(doc.blocks.some((block) => block.type === "answers")).toBe(false);
+      // The writing task is the production task restated: it names no answer,
+      // it asks for one. Asserted explicitly because `production.model` is the
+      // model answer the material sheet prints, and it must not travel here.
+      const writing = doc.blocks.find((block) => block.type === "writing");
+      if (writing?.type !== "writing") throw new Error(`expected writing at ${level}`);
+      expect(writing.instruction).toContain(lesson.production.writtenInstruction);
+      expect(text, `${level} leaks the production model answer`).not.toContain(lesson.production.model);
+    }
+  });
+
+  it("writes the writing task for a student alone, not for the tutor to say", () => {
+    // The sheet is read at home, with no tutor and no clock. Four phrases carry
+    // the whole defect, so they are the whole list: the two spoken addressee
+    // verbs (`tell me`, `give me`), the notes ban, and the time limit. Anything
+    // wider starts banning ordinary prose ("minutes" in a narrative about a
+    // commute) rather than speaking register.
+    const spoken = ["tell me", "give me", "no notes", "minute"];
+
+    for (const level of CEFR_LEVELS) {
+      const lesson = TRIAL_LESSONS[level];
+      const writing = buildHomeworkDocument(lesson).blocks.find(
+        (block) => block.type === "writing",
+      );
+      if (writing?.type !== "writing") throw new Error(`expected writing at ${level}`);
+
+      const lower = writing.instruction.toLowerCase();
+      for (const phrase of spoken) {
+        expect(lower, `${level} writing task still says "${phrase}"`).not.toContain(phrase);
+      }
+      // The spoken prompt says "tell me" by design, so a copy-paste of it onto
+      // the sheet must not be able to pass.
+      expect(
+        writing.instruction,
+        `${level} writing task is the spoken instruction verbatim`,
+      ).not.toBe(lesson.production.instruction);
+      expect(writing.instruction).toContain(lesson.production.writtenInstruction);
+    }
+  });
+
+  it("uses a student-facing title block with name and date", () => {
+    const doc = buildHomeworkDocument(TRIAL_LESSONS.A1);
+    const meta = doc.blocks.find((block) => block.type === "meta");
+    if (meta?.type !== "meta") throw new Error("expected meta");
+    expect(meta.items).toEqual(["Name:", "Date:"]);
+  });
+
+  it("states the level on the sheet so the student knows where they are", () => {
+    const doc = buildHomeworkDocument(TRIAL_LESSONS.B1);
+    const subtitle = doc.blocks[1];
+    if (subtitle?.type !== "subtitle") throw new Error("expected subtitle");
+    expect(subtitle.text).toContain("B1");
+  });
+
+  it("keeps the vocabulary, because the writing task depends on it", () => {
+    const doc = buildHomeworkDocument(TRIAL_LESSONS.A2);
+    const table = doc.blocks.find((block) => block.type === "vocabTable");
+    if (table?.type !== "vocabTable") throw new Error("expected table");
+    expect(table.rows).toHaveLength(TRIAL_LESSONS.A2.vocab.length);
+  });
+
+  it("ends with a writing task and ruled lines", () => {
+    const doc = buildHomeworkDocument(TRIAL_LESSONS.C1);
+    const writing = doc.blocks.find((block) => block.type === "writing");
+    if (writing?.type !== "writing") throw new Error("expected writing");
+    expect(writing.support.length).toBeGreaterThan(0);
+    expect(writing.lines).toBeGreaterThan(writing.support.length - 1);
+  });
+
+  it("is deterministic", () => {
+    const a = buildHomeworkDocument(TRIAL_LESSONS.B2);
+    const b = buildHomeworkDocument(TRIAL_LESSONS.B2);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+
+  it("names the file as homework", () => {
+    const doc = buildHomeworkDocument(TRIAL_LESSONS.A1);
+    expect(doc.fileName.endsWith("-homework")).toBe(true);
+    expect(buildHomeworkDocument(TRIAL_LESSONS.A1).meta.kind).toBe("Homework");
+  });
+
+  it("produces a distinct file name from the material export", () => {
+    const lesson = TRIAL_LESSONS.C2;
+    expect(buildLessonDocument(lesson).fileName).not.toBe(
+      buildHomeworkDocument(lesson).fileName,
+    );
+  });
+});
+
+describe("document model invariants", () => {
+  it("never emits an empty text block", () => {
+    for (const level of CEFR_LEVELS) {
+      for (const doc of [buildLessonDocument(TRIAL_LESSONS[level]), buildHomeworkDocument(TRIAL_LESSONS[level])]) {
+        for (const block of doc.blocks) {
+          if (block.type === "title" || block.type === "subtitle" || block.type === "paragraph" || block.type === "note") {
+            expect(block.text.trim().length, `${level} ${block.type}`).toBeGreaterThan(0);
+          }
+          if (block.type === "section") {
+            expect(block.title.trim().length).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
+  });
+
+  it("only references real CEFR levels in metadata", () => {
+    for (const level of CEFR_LEVELS) {
+      expect(buildLessonDocument(TRIAL_LESSONS[level]).meta.level).toBe(level);
+      expect(buildHomeworkDocument(TRIAL_LESSONS[level]).meta.level).toBe(level);
+    }
+  });
+});
